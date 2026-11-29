@@ -192,8 +192,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Microsoft hesabı ekranlarını gizle",
-    "summary": "Microsoft hesabıyla oturum açma ekranları gösterilmez (Windows bunları yalnızca internet bağlantısı varken gösterir). Hesaplar dosyada tanımlandığı için yerel hesap ekranı atlanır.",
-    "effect": "Kurulumdan sonra sistem doğrudan ilk hesapların bulunduğu oturum açma ekranına geçer. \"Hesaplar\" formunda \"Hesabı yükleme sırasında sor\" seçildiğinde Windows yalnızca kendi yerel hesap ekranını gösterir.",
+    "summary": "Microsoft hesabıyla oturum açma ekranları gösterilmez (Windows bunları yalnızca internet bağlantısı varken gösterir). Profilin hesapları dosyada olduğunda yerel hesap ekranı da atlanır; hesaplar olmadan Windows yerel bir hesap ister.",
+    "effect": "Kurulumdan sonra sistem doğrudan ilk hesaplarla oturum açma ekranına gider. Windows Kurulumu hesabı sorduğunda (\"Hesaplar\" formunun modu ya da hesapsız bir profil), Windows yalnızca kendi yerel hesap ekranını gösterir.",
     "risk": "Bu kural olmadan Windows 11 Pro, bilgisayar çevrimiçiyken Microsoft hesabı ister; hesap yükleme sırasında sorulduğunda da.",
     "tags": [
       "oobe",

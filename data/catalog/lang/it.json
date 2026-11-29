@@ -192,8 +192,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Nascondi le schermate dell'account Microsoft",
-    "summary": "Le schermate per l'accesso con un account Microsoft non vengono mostrate (Windows le mostra solo con una connessione a Internet). La schermata dell'account locale viene saltata perché gli account sono definiti nel file.",
-    "effect": "Dopo l'installazione il sistema passa direttamente alla schermata di accesso con gli account iniziali. Con \"Chiedi l'account durante l'installazione\" nel modulo \"Account\", Windows mostra solo la propria schermata dell'account locale.",
+    "summary": "Le schermate di accesso con un account Microsoft non vengono mostrate (Windows le mostra solo con una connessione a Internet). Con gli account del profilo nel file viene saltata anche la schermata dell'account locale; senza, Windows chiede un account locale.",
+    "effect": "Dopo l'installazione il sistema va subito alla schermata di accesso con gli account iniziali. Quando il programma di installazione di Windows chiede l'account (la modalità del modulo \"Account\" o un profilo senza account), Windows mostra solo la sua schermata dell'account locale.",
     "risk": "Senza questa regola, Windows 11 Pro chiede un account Microsoft quando il PC è online, anche quando l'account viene chiesto durante l'installazione.",
     "tags": [
       "oobe",

@@ -34,7 +34,9 @@ las páginas de documentación se abren del mismo modo, cada una en su propia pe
 2. Recorre el árbol de la izquierda. Una casilla activa o desactiva una regla; la casilla de un grupo activa
    o desactiva todas sus reglas a la vez; una regla atenuada espera a otra regla que necesita. El panel
    derecho muestra los parámetros de la regla seleccionada y su descripción.
-3. Rellena los formularios **Instalación**, **Cuentas** e **Idiomas** de la primera raíz.
+3. Rellena los formularios **Instalación**, **Cuentas** e **Idiomas** de la primera raíz. Sin ninguna
+   cuenta en **Cuentas**, el programa de instalación de Windows pide una cuenta local durante la
+   instalación.
 4. Comprueba el perfil con F7. Los mensajes aparecen debajo de la fila de navegación; un clic en un mensaje
    selecciona la regla o el formulario al que se refiere.
 5. Genera el archivo de respuesta con F9: `autounattend.xml` se guarda en la carpeta `output` junto al

@@ -971,8 +971,6 @@
   "The partition number must be 1 to 128": "Nomor partisi harus 1 hingga 128",
   "In the disk mode partition nothing asks during Setup: the chosen partition is installed over": "Dalam mode disk partition, Penyiapan tidak bertanya apa pun: partisi yang dipilih akan ditimpa",
   "Unknown disk mode {mode}": "Mode disk tidak dikenal: {mode}",
-  "No account: Windows Setup needs at least one, or choose the mode ask": "Tidak ada akun: Penyiapan Windows memerlukan setidaknya satu, atau pilih mode ask",
-  "In the account mode ask the rule {id} should be on, so that Setup asks for a local account": "Dalam mode akun ask, aturan {id} sebaiknya aktif agar Penyiapan meminta akun lokal",
   "An account has no name": "Sebuah akun tidak memiliki nama",
   "Account {name}: the name and the password must be ASCII, Windows Setup turns other characters into question marks": "Akun {name}: nama dan kata sandi harus ASCII, Penyiapan Windows mengubah karakter lain menjadi tanda tanya",
   "Account {name}: the name is longer than {max} characters": "Akun {name}: nama lebih panjang dari {max} karakter",
@@ -1123,5 +1121,8 @@
   "Select an option or a group first.": "Pilih dulu sebuah opsi atau grup.",
   "The selected option with its parameters, or the options of the group that are on, with their descriptions:": "Opsi yang dipilih dengan parameternya, atau opsi grup yang aktif, beserta deskripsinya:",
   "{n} values of {rules} options added to {file}": "{n} nilai dari {rules} opsi ditambahkan ke {file}",
-  "{n} values of {rules} options in a new registry file": "{n} nilai dari {rules} opsi dalam file registri baru"
+  "{n} values of {rules} options in a new registry file": "{n} nilai dari {rules} opsi dalam file registri baru",
+  "No account in the profile: Windows Setup asks for a local account during the installation": "Tidak ada akun di profil: Penyiapan Windows meminta akun lokal selama instalasi",
+  "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Saat Penyiapan Windows meminta akun, aturan {id} sebaiknya aktif, agar yang diminta akun lokal, bukan akun Microsoft",
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Tidak ada akun: Penyiapan Windows meminta akun lokal selama instalasi. Aturan oobe.hide-online-account dan install.bypass-nro mencegahnya meminta akun Microsoft."
 }

@@ -196,8 +196,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Seiten für das Microsoft-Konto ausblenden",
-    "summary": "Die Seiten für die Anmeldung mit einem Microsoft-Konto werden nicht angezeigt (Windows zeigt sie nur bei bestehender Internetverbindung). Die Seite für das lokale Konto wird übersprungen, da die Konten in der Datei festgelegt sind.",
-    "effect": "Nach dem Setup gelangt das System direkt zum Anmeldebildschirm mit den Anfangskonten. Mit „Konto bei der Installation abfragen“ im Formular „Konten“ zeigt Windows nur seine Seite für das lokale Konto.",
+    "summary": "Die Bildschirme der Anmeldung mit einem Microsoft-Konto werden nicht gezeigt (Windows zeigt sie nur mit einer Internetverbindung). Stehen die Konten des Profils in der Datei, wird auch der Bildschirm des lokalen Kontos übersprungen; ohne sie fragt Windows nach einem lokalen Konto.",
+    "effect": "Nach der Einrichtung zeigt das System sofort die Anmeldung mit den ersten Konten. Fragt das Windows-Setup nach dem Konto (der Modus des Formulars \"Konten\" oder ein Profil ohne Konten), zeigt Windows nur seinen Bildschirm des lokalen Kontos.",
     "risk": "Ohne diese Regel verlangt Windows 11 Pro ein Microsoft-Konto, wenn der PC online ist, auch wenn das Konto während der Installation abgefragt wird.",
     "tags": [
       "oobe",

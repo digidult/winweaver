@@ -67,7 +67,8 @@ extensions are registered nowhere (portability).
 ```
 
 - `product_key_mode` is `generic`, `ask` or `key`; `account_mode` is `file` (the accounts of the profile)
-  or `ask` (Windows Setup asks for one); `computer_name_mode` is `random`, `fixed` or `template`;
+  or `ask` (Windows Setup asks for one); `file` without any account works as `ask` (a warning, not an
+  error); `computer_name_mode` is `random`, `fixed` or `template`;
   `disk_mode` is `ask` or `partition`.
 - An item of `languages.input` is a language tag (`uk-UA`: the language with the layout Windows gives it
   first) or a layout id (`0422:00000422`: the language of that locale id with that layout); the first item

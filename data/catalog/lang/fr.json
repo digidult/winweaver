@@ -188,8 +188,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Masquer les écrans du compte Microsoft",
-    "summary": "Les écrans de connexion avec un compte Microsoft ne sont pas affichés (Windows ne les affiche qu'avec une connexion Internet). L'écran du compte local est ignoré, car les comptes sont définis dans le fichier.",
-    "effect": "Après l'installation, le système passe directement à l'écran de connexion avec les comptes initiaux. Avec « Demander le compte pendant l'installation » dans le formulaire « Comptes », Windows n'affiche que son écran de compte local.",
+    "summary": "Les écrans de connexion avec un compte Microsoft ne sont pas affichés (Windows ne les affiche qu'avec une connexion à Internet). Avec les comptes du profil dans le fichier, l'écran du compte local est aussi ignoré ; sans eux, Windows demande un compte local.",
+    "effect": "Après l'installation, le système passe directement à l'écran de connexion avec les comptes initiaux. Quand le programme d'installation de Windows demande le compte (le mode du formulaire « Comptes » ou un profil sans comptes), Windows n'affiche que son écran de compte local.",
     "risk": "Sans cette règle, Windows 11 Pro demande un compte Microsoft lorsque le PC est en ligne, y compris lorsque le compte est demandé pendant l'installation.",
     "tags": [
       "oobe",

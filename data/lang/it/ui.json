@@ -971,8 +971,6 @@
   "The partition number must be 1 to 128": "Il numero della partizione deve essere compreso tra 1 e 128",
   "In the disk mode partition nothing asks during Setup: the chosen partition is installed over": "Nella modalità disco partition l'installazione non chiede nulla: la partizione scelta viene sovrascritta",
   "Unknown disk mode {mode}": "Modalità disco sconosciuta: {mode}",
-  "No account: Windows Setup needs at least one, or choose the mode ask": "Nessun account: l'installazione di Windows ne richiede almeno uno, oppure scegliere la modalità ask",
-  "In the account mode ask the rule {id} should be on, so that Setup asks for a local account": "Nella modalità account ask la regola {id} dovrebbe essere attivata, perché l'installazione chieda un account locale",
   "An account has no name": "Un account non ha un nome",
   "Account {name}: the name and the password must be ASCII, Windows Setup turns other characters into question marks": "Account {name}: il nome e la password devono essere ASCII, l'installazione di Windows trasforma gli altri caratteri in punti interrogativi",
   "Account {name}: the name is longer than {max} characters": "Account {name}: il nome supera i {max} caratteri",
@@ -1123,5 +1121,8 @@
   "Select an option or a group first.": "Selezionate prima un'opzione o un gruppo.",
   "The selected option with its parameters, or the options of the group that are on, with their descriptions:": "L'opzione selezionata con i suoi parametri, o le opzioni attive del gruppo, con le loro descrizioni:",
   "{n} values of {rules} options added to {file}": "{n} valori di {rules} opzioni aggiunti a {file}",
-  "{n} values of {rules} options in a new registry file": "{n} valori di {rules} opzioni in un nuovo file di registro"
+  "{n} values of {rules} options in a new registry file": "{n} valori di {rules} opzioni in un nuovo file di registro",
+  "No account in the profile: Windows Setup asks for a local account during the installation": "Nessun account nel profilo: il programma di installazione di Windows chiede un account locale durante l'installazione",
+  "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Quando il programma di installazione di Windows chiede l'account, la regola {id} dovrebbe essere attiva, perché chieda un account locale e non un account Microsoft",
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Nessun account: il programma di installazione di Windows chiede un account locale durante l'installazione. Le regole oobe.hide-online-account e install.bypass-nro gli impediscono di chiedere un account Microsoft."
 }

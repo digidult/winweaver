@@ -333,25 +333,28 @@ fn check_accounts(
 ) {
     let mode = profile.install.account_mode.as_str();
     if mode == "file" {
-        if profile.accounts.is_empty() {
-            found.push((
-                Severity::Error,
-                Target::Accounts,
-                tr("No account: Windows Setup needs at least one, or choose the mode ask"),
-            ));
-        }
         let mut seen: Vec<String> = Vec::new();
         for a in &profile.accounts {
             check_account(a, &mut seen, found);
         }
-    } else if mode == "ask" {
+    }
+    // Without an account in the file Windows Setup asks for one, as in the mode ask: a local
+    // account when the screens of the Microsoft account are hidden and no network is needed.
+    if profile.asks_account() {
+        if mode == "file" {
+            found.push((
+                Severity::Warning,
+                Target::Accounts,
+                tr("No account in the profile: Windows Setup asks for a local account during the installation"),
+            ));
+        }
         for id in [RULE_HIDE_ONLINE_ACCOUNT, RULE_BYPASS_NRO] {
             if catalog.rule(id).is_some() && !resolution.in_effect(id) {
                 found.push((
                     Severity::Warning,
                     Target::Accounts,
                     trf(
-                        "In the account mode ask the rule {id} should be on, so that Setup asks for a local account",
+                        "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account",
                         &[("id", &id)],
                     ),
                 ));

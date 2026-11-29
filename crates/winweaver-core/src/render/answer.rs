@@ -138,7 +138,7 @@ pub fn build(
     let rules = collect(catalog, profile, &resolution)?;
     let install = &profile.install;
     let languages = input_languages(profile)?;
-    let account_texts = if install.account_mode == "file" {
+    let account_texts = if !profile.asks_account() {
         account_text_lines(profile)
     } else {
         Vec::new()
@@ -516,7 +516,8 @@ impl Assembly<'_> {
             }
             shell.push("      </OOBE>".to_owned());
         }
-        if profile.install.account_mode == "file" {
+        // A profile without accounts writes no `UserAccounts`: Windows Setup asks for one.
+        if !profile.asks_account() {
             shell.extend(accounts_xml(profile));
         }
         shell.extend(self.settings_of("oobeSystem", "Microsoft-Windows-Shell-Setup")?);

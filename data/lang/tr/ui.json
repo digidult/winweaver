@@ -971,8 +971,6 @@
   "The partition number must be 1 to 128": "Bölüm numarası 1 ile 128 arasında olmalıdır",
   "In the disk mode partition nothing asks during Setup: the chosen partition is installed over": "Disk modu partition iken Kurulum hiçbir şey sormaz: seçilen bölümün üzerine yüklenir",
   "Unknown disk mode {mode}": "Bilinmeyen disk modu: {mode}",
-  "No account: Windows Setup needs at least one, or choose the mode ask": "Hesap yok: Windows Kurulumu en az bir hesap ister veya ask modunu seçin",
-  "In the account mode ask the rule {id} should be on, so that Setup asks for a local account": "Hesap modu ask iken Kurulumun yerel hesap sorması için {id} kuralı açık olmalıdır",
   "An account has no name": "Bir hesabın adı yok",
   "Account {name}: the name and the password must be ASCII, Windows Setup turns other characters into question marks": "Hesap {name}: ad ve parola ASCII olmalıdır, Windows Kurulumu diğer karakterleri soru işaretine çevirir",
   "Account {name}: the name is longer than {max} characters": "Hesap {name}: ad {max} karakterden uzun",
@@ -1123,5 +1121,8 @@
   "Select an option or a group first.": "Önce bir seçenek ya da grup seçin.",
   "The selected option with its parameters, or the options of the group that are on, with their descriptions:": "Seçili seçenek parametreleriyle ya da grubun açık seçenekleri, açıklamalarıyla:",
   "{n} values of {rules} options added to {file}": "{rules} seçeneğin {n} değeri {file} dosyasına eklendi",
-  "{n} values of {rules} options in a new registry file": "{rules} seçeneğin {n} değeri yeni bir kayıt defteri dosyasında"
+  "{n} values of {rules} options in a new registry file": "{rules} seçeneğin {n} değeri yeni bir kayıt defteri dosyasında",
+  "No account in the profile: Windows Setup asks for a local account during the installation": "Profilde hesap yok: Windows Kurulumu yükleme sırasında yerel bir hesap ister",
+  "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Windows Kurulumu hesabı sorduğunda {id} kuralı açık olmalıdır; böylece Microsoft hesabı değil yerel bir hesap ister",
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Hesap yok: Windows Kurulumu yükleme sırasında yerel bir hesap ister. oobe.hide-online-account ve install.bypass-nro kuralları onun bir Microsoft hesabı istemesini önler."
 }

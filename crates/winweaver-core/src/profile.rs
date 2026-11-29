@@ -229,6 +229,17 @@ impl Profile {
         count
     }
 
+    /// Whether Windows Setup asks for the account during the installation: the account mode ask,
+    /// or the mode file with no account in the profile. The answer file then has no `UserAccounts`,
+    /// and OOBE shows its local account screen (with the Microsoft account screens hidden).
+    pub fn asks_account(&self) -> bool {
+        match self.install.account_mode.as_str() {
+            "ask" => true,
+            "file" => self.accounts.is_empty(),
+            _ => false,
+        }
+    }
+
     pub fn is_on(&self, id: &str) -> bool {
         self.rules.get(id).is_some_and(|c| c.on)
     }

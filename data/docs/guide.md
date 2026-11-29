@@ -31,7 +31,8 @@ documentation pages open the same way, each in its own tab.
 2. Walk the tree on the left. A check box turns a rule on or off; a group check box turns its rules
    on or off at once; a greyed rule waits for a rule it needs. The right panel shows the parameters
    of the selected rule and its description.
-3. Fill the forms **Installation**, **Accounts** and **Languages** under the first root.
+3. Fill the forms **Installation**, **Accounts** and **Languages** under the first root. Without any
+   account in **Accounts**, Windows Setup asks for a local account during the installation.
 4. Check the profile with F7. The messages appear under the navigation row; a click on a message
    selects the rule or the form it is about.
 5. Build the answer file with F9: `autounattend.xml` lands in the folder `output` next to the

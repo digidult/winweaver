@@ -32,7 +32,9 @@ della documentazione si aprono allo stesso modo, ognuna nella propria scheda.
 2. Scorri l'albero a sinistra. Una casella di controllo attiva o disattiva una regola; la casella di un
    gruppo attiva o disattiva tutte le sue regole insieme; una regola in grigio attende una regola di cui
    ha bisogno. Il riquadro a destra mostra i parametri della regola selezionata e la sua descrizione.
-3. Compila i moduli **Installazione**, **Account** e **Lingue** sotto la prima radice.
+3. Compila i moduli **Installazione**, **Account** e **Lingue** sotto la prima radice. Senza alcun
+   account in **Account**, il programma di installazione di Windows chiede un account locale durante
+   l'installazione.
 4. Verifica il profilo con F7. I messaggi compaiono sotto la riga di navigazione; un clic su un messaggio
    seleziona la regola o il modulo a cui si riferisce.
 5. Genera il file di risposte con F9: `autounattend.xml` viene salvato nella cartella `output` accanto

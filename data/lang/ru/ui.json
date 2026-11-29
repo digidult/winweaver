@@ -971,8 +971,6 @@
   "The partition number must be 1 to 128": "Номер раздела должен быть от 1 до 128",
   "In the disk mode partition nothing asks during Setup: the chosen partition is installed over": "В режиме диска partition при установке ничего не спрашивается: Windows ставится поверх выбранного раздела",
   "Unknown disk mode {mode}": "Неизвестный режим диска {mode}",
-  "No account: Windows Setup needs at least one, or choose the mode ask": "Нет учётных записей: программе установки Windows нужна хотя бы одна, или выберите режим ask",
-  "In the account mode ask the rule {id} should be on, so that Setup asks for a local account": "В режиме учётных записей ask правило {id} должно быть включено, чтобы программа установки спросила локальную учётную запись",
   "An account has no name": "У учётной записи нет имени",
   "Account {name}: the name and the password must be ASCII, Windows Setup turns other characters into question marks": "Учётная запись {name}: имя и пароль должны быть в ASCII, программа установки Windows заменяет другие символы вопросительными знаками",
   "Account {name}: the name is longer than {max} characters": "Учётная запись {name}: имя длиннее {max} символов",
@@ -1123,5 +1121,8 @@
   "Select an option or a group first.": "Сначала выберите опцию или группу.",
   "The selected option with its parameters, or the options of the group that are on, with their descriptions:": "Выбранная опция с её параметрами или включённые опции группы, с описаниями:",
   "{n} values of {rules} options added to {file}": "{n} значений из {rules} опций добавлено в {file}",
-  "{n} values of {rules} options in a new registry file": "{n} значений из {rules} опций в новом файле реестра"
+  "{n} values of {rules} options in a new registry file": "{n} значений из {rules} опций в новом файле реестра",
+  "No account in the profile: Windows Setup asks for a local account during the installation": "В профиле нет учётных записей: программа установки Windows запросит локальную учётную запись при установке",
+  "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Когда программа установки Windows запрашивает учётную запись, правило {id} должно быть включено, чтобы она запросила локальную учётную запись, а не аккаунт Microsoft",
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Нет учётных записей: программа установки Windows запросит локальную учётную запись при установке. Правила oobe.hide-online-account и install.bypass-nro не дают ей требовать аккаунт Microsoft."
 }

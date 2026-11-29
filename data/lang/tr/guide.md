@@ -32,7 +32,8 @@ sayfaları da aynı şekilde, her biri kendi sekmesinde açılır.
 2. Soldaki ağaçta gezinin. Bir onay kutusu bir kuralı açar veya kapatır; bir grubun onay kutusu grubun
    kurallarını tek seferde açar veya kapatır; soluk görünen bir kural, ihtiyaç duyduğu başka bir kuralı
    bekler. Sağdaki panel seçili kuralın parametrelerini ve açıklamasını gösterir.
-3. İlk kökün altındaki **Yükleme**, **Hesaplar** ve **Diller** formlarını doldurun.
+3. İlk kökün altındaki **Yükleme**, **Hesaplar** ve **Diller** formlarını doldurun. **Hesaplar** formunda
+   hiç hesap yoksa Windows Kurulumu yükleme sırasında yerel bir hesap ister.
 4. Profili F7 ile denetleyin. İletiler gezinti satırının altında görünür; bir iletiye tıklamak, ilgili
    kuralı veya formu seçer.
 5. Yanıt dosyasını F9 ile oluşturun: `autounattend.xml`, yürütülebilir dosyanın yanındaki `output`

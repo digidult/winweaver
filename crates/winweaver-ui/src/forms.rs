@@ -391,6 +391,10 @@ fn accounts_form(ui: &mut egui::Ui, accounts: &mut Vec<Account>, acts: &mut Vec<
     if let Some(n) = remove {
         accounts.remove(n);
     }
+    if accounts.is_empty() {
+        ui.weak(tr("No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account."));
+        ui.add_space(6.0);
+    }
     ui.horizontal(|ui| {
         if ui.button(tr("Add an account")).clicked() {
             accounts.push(Account {

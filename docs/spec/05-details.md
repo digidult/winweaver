@@ -114,6 +114,12 @@ change, read the section of the part it touches.
 
 ## 2. Languages, regions, the forms and the answer file
 
+- Windows Setup asks for the account (`Profile::asks_account`) in the account mode `ask` and in the mode
+  `file` without any account: the answer file has no `UserAccounts` then (an empty list would leave OOBE
+  without its account screen), the accounts reach neither the texts set after OOBE nor the scripts, and
+  the check gives a warning, not an error, with the warnings of the mode ask when
+  `oobe.hide-online-account` (`HideOnlineAccountScreens`) or `install.bypass-nro` is off: with both on,
+  OOBE asks for a local account and never for a Microsoft account.
 - Input languages and keyboard layouts come from the system, the program has no list of them (the one
   exception is the browser edition, at the end of this fact):
   `resources::Locales` holds what Windows lists, read once at the first use by the reader the

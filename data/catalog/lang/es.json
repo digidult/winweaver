@@ -191,8 +191,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Ocultar las pantallas de la cuenta Microsoft",
-    "summary": "No se muestran las pantallas para iniciar sesión con una cuenta Microsoft (Windows solo las muestra con conexión a Internet). La pantalla de la cuenta local se omite porque las cuentas están definidas en el archivo.",
-    "effect": "Tras la instalación, el sistema pasa directamente a la pantalla de inicio de sesión con las cuentas iniciales. Con \"Pedir la cuenta durante la instalación\" en el formulario \"Cuentas\", Windows solo muestra su pantalla de cuenta local.",
+    "summary": "No se muestran las pantallas de inicio de sesión con una cuenta Microsoft (Windows las muestra solo con conexión a internet). Con las cuentas del perfil en el archivo también se omite la pantalla de cuenta local; sin ellas Windows pide una cuenta local.",
+    "effect": "Tras la instalación, el sistema va directamente a la pantalla de inicio de sesión con las cuentas iniciales. Cuando el programa de instalación de Windows pide la cuenta (el modo del formulario \"Cuentas\" o un perfil sin cuentas), Windows muestra solo su pantalla de cuenta local.",
     "risk": "Sin esta regla, Windows 11 Pro pide una cuenta Microsoft cuando el equipo tiene conexión, también cuando la cuenta se pide durante la instalación.",
     "tags": [
       "oobe",

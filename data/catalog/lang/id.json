@@ -191,8 +191,8 @@
   },
   "oobe.hide-online-account": {
     "title": "Sembunyikan layar akun Microsoft",
-    "summary": "Layar untuk masuk dengan akun Microsoft tidak ditampilkan (Windows hanya menampilkannya jika ada koneksi internet). Layar akun lokal dilewati karena akun sudah ditentukan dalam file.",
-    "effect": "Setelah penyiapan, sistem langsung menuju layar masuk dengan akun awal. Dengan \"Tanyakan akun selama instalasi\" di formulir \"Akun\", Windows hanya menampilkan layar akun lokalnya.",
+    "summary": "Layar masuk dengan akun Microsoft tidak ditampilkan (Windows hanya menampilkannya dengan koneksi internet). Dengan akun profil di dalam file, layar akun lokal juga dilewati; tanpanya Windows meminta akun lokal.",
+    "effect": "Setelah penyiapan, sistem langsung ke layar masuk dengan akun awal. Saat Penyiapan Windows meminta akun (mode formulir \"Akun\" atau profil tanpa akun), Windows hanya menampilkan layar akun lokalnya.",
     "risk": "Tanpa aturan ini, Windows 11 Pro meminta akun Microsoft saat PC terhubung ke internet, juga ketika akun ditanyakan selama instalasi.",
     "tags": [
       "oobe",

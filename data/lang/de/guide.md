@@ -34,7 +34,9 @@ Markdown-Datei; die Seiten der Dokumentation werden genauso geöffnet, jede in e
    Kontrollkästchen einer Gruppe schaltet alle ihre Regeln auf einmal ein oder aus; eine abgeblendete Regel
    wartet auf eine Regel, die sie benötigt. Der rechte Bereich zeigt die Parameter der ausgewählten Regel
    und ihre Beschreibung.
-3. Füllen Sie die Formulare **Installation**, **Konten** und **Sprachen** unter dem ersten Stammknoten aus.
+3. Füllen Sie die Formulare **Installation**, **Konten** und **Sprachen** unter dem ersten Stammknoten
+   aus. Ohne ein Konto in **Konten** fragt das Windows-Setup während der Installation nach einem lokalen
+   Konto.
 4. Prüfen Sie das Profil mit F7. Die Meldungen erscheinen unter der Navigationszeile; ein Klick auf eine
    Meldung wählt die Regel oder das Formular aus, um das es geht.
 5. Erstellen Sie die Antwortdatei mit F9: `autounattend.xml` wird im Ordner `output` neben der ausführbaren

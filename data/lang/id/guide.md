@@ -31,7 +31,8 @@ ini adalah file Markdown; halaman dokumentasi terbuka dengan cara yang sama, mas
 2. Telusuri pohon di sebelah kiri. Kotak centang mengaktifkan atau menonaktifkan aturan; kotak centang grup
    mengaktifkan atau menonaktifkan semua aturannya sekaligus; aturan yang berwarna abu-abu menunggu aturan
    yang diperlukannya. Panel kanan menampilkan parameter aturan yang dipilih dan deskripsinya.
-3. Isi formulir **Instalasi**, **Akun**, dan **Bahasa** di bawah akar pertama.
+3. Isi formulir **Instalasi**, **Akun**, dan **Bahasa** di bawah akar pertama. Tanpa akun di **Akun**,
+   Penyiapan Windows meminta akun lokal selama instalasi.
 4. Periksa profil dengan F7. Pesan muncul di bawah baris navigasi; klik pada pesan akan memilih aturan
    atau formulir yang dimaksud.
 5. Buat file jawaban dengan F9: `autounattend.xml` disimpan di folder `output` di samping file

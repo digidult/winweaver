@@ -379,3 +379,41 @@ fn a_build_writes_the_answer_file_with_its_scripts_beside_it() {
     assert!(script.contains("\r\n"));
     assert!(!script.replace("\r\n", "").contains('\n'));
 }
+
+/// A profile whose accounts are all removed still builds: the check warns, the answer file has no
+/// `UserAccounts`, so Windows Setup asks for a local account, and the screens of the Microsoft
+/// account stay hidden by the rule that is on.
+#[test]
+fn a_profile_without_accounts_builds_and_setup_asks_for_one() {
+    let mut p = preset("office");
+    assert_eq!(p.install.account_mode, "file");
+    p.accounts.clear();
+    p.set_on("accounts.autologon", false);
+    assert!(p.asks_account());
+    let catalog = Catalog::embedded().unwrap();
+    let resolution = winweaver_core::resolver::resolve(&catalog, &p);
+    let issues = winweaver_core::validate::check(&catalog, &p, &resolution);
+    let errors: Vec<&str> = issues
+        .iter()
+        .filter(|i| i.severity == winweaver_core::validate::Severity::Error)
+        .map(|i| i.text.as_str())
+        .collect();
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(
+        issues
+            .iter()
+            .any(|i| i.text.starts_with("No account in the profile")),
+        "a warning says Windows Setup asks"
+    );
+    let b = build(&p);
+    well_formed(&b.xml);
+    assert!(
+        !b.xml.contains("<UserAccounts>"),
+        "no empty list of accounts"
+    );
+    assert!(
+        b.xml
+            .contains("<HideOnlineAccountScreens>true</HideOnlineAccountScreens>")
+    );
+    assert!(!b.xml.contains("HideLocalAccountScreen"));
+}

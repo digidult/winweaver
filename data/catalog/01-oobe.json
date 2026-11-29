@@ -36,8 +36,8 @@
       "default": true,
       "tags": ["oobe", "microsoft account", "local account"],
       "doc": "docs/technical/reference/03-oobe-accounts-languages.md",
-      "summary": "The screens for signing in with a Microsoft account are not shown (Windows shows them only with an internet connection). The local account screen is skipped because the accounts are defined in the file.",
-      "effect": "After setup, the system goes straight to the sign-in screen with the initial accounts. With \"Ask for the account during installation\" in the \"Accounts\" form, Windows shows only its local account screen.",
+      "summary": "The screens for signing in with a Microsoft account are not shown (Windows shows them only with an internet connection). With the accounts of the profile in the file the local account screen is skipped too; without them Windows asks for a local account.",
+      "effect": "After setup, the system goes straight to the sign-in screen with the initial accounts. When Windows Setup asks for the account (the mode \"Windows Setup asks for one\" of the form \"Accounts\", or a profile without accounts), Windows shows only its local account screen.",
       "risk": "Without it, Windows 11 Pro asks for a Microsoft account when the PC is online, also when the account is asked during installation.",
       "actions": [{"type": "xml-oobe", "value": "true", "element": "HideOnlineAccountScreens"}]
     },

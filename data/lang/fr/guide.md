@@ -34,7 +34,9 @@ les pages de documentation s'ouvrent de la même façon, chacune dans son propre
 2. Parcourez l'arborescence à gauche. Une case à cocher active ou désactive une règle ; la case d'un
    groupe active ou désactive toutes ses règles à la fois ; une règle grisée attend une règle dont elle
    a besoin. Le volet de droite affiche les paramètres de la règle sélectionnée et sa description.
-3. Remplissez les formulaires **Installation**, **Comptes** et **Langues** sous la première racine.
+3. Remplissez les formulaires **Installation**, **Comptes** et **Langues** sous la première racine. Sans
+   aucun compte dans **Comptes**, le programme d'installation de Windows demande un compte local pendant
+   l'installation.
 4. Vérifiez le profil avec F7. Les messages s'affichent sous la ligne de navigation ; un clic sur un
    message sélectionne la règle ou le formulaire concerné.
 5. Générez le fichier de réponses avec F9 : `autounattend.xml` est placé dans le dossier `output` à
