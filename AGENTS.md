@@ -2,7 +2,7 @@
 
 For agents and developers: where things are, what to read first, which rules apply, where the
 information that changes is.
-Updated with every change of structure, commands or task status. Last update: 21.11.2026.
+Updated with every change of structure, commands or task status. Last update: 30.11.2026.
 
 Repository: https://github.com/digidult/winweaver (public since 21.11.2026, branch `main`). Commits are authored by
 `digidult <271767060+digidult@users.noreply.github.com>` (a local `git config` of this clone, never global).
@@ -103,7 +103,7 @@ Every folder and module: `docs/spec/04-architecture.md`, section 10. Next to the
     files and logs, which stay English). A new rule needs its texts in
     every `data/catalog/lang/<code>.json` (`translations_cover_every_rule`); `package/lang/be/ui.json` may
     lag (English fills the gaps).
-11. Versions: `version` of the workspace `Cargo.toml` (0.1.57 on 21.11.2026) changes only when the
+11. Versions: `version` of the workspace `Cargo.toml` (0.1.58 on 30.11.2026) changes only when the
     customer asks for it (from 21.11.2026); a pull request leaves it as it is, and its changes go into
     the notes of the version in `docs/releases/`. Every build
     names its commit: `winweaver_core::BUILD` is `<version>+<12 digits of the commit>` (`build.rs` of the core,
