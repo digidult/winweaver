@@ -301,11 +301,12 @@ change, read the section of the part it touches.
   `EditorDoc::import_reg`, `CatalogAct::ImportReg` with the paths for a test and `None` for the dialog,
   `RegFileAct::ToCatalog`, `WinWeaver::regs_into_editor`; a browser picks one file, `Purpose::RegIntoCatalog`):
   - the policies: a file with a `; Rule <id>` line is a file of the program, every `; Rule` block one
-    policy with every key and value up to the next one; in a file of a person a comment block right
-    above a key or a value starts a policy (above a value, inside the open key), and a key without a
-    comment right above it starts one of its own, titled by its only value or the last segment of the
-    key. A block that no key or value follows directly goes into the note of the next policy (of the
-    last one at the end). The comments the program writes for itself are not copied: the title and
+    policy with every key and value up to the next one; in a file of a person a comment block
+    above a key or a value starts a policy (above a value, inside the open key; blank lines between
+    the block and its key do not part them), and a key without a comment above it starts one of its
+    own, titled by its only value or the last segment of the key. A block that another comment
+    block follows goes into the note of the next policy (of the last one at the end). What an
+    import leaves out is named in `skipped` once, however often the file comes in. The comments the program writes for itself are not copied: the title and
     `Made by WinWeaver` of the head, the lines of the default user, `The list replaces...`; `Not in a
     registry file:` and `Not a key of the registry:` go into the note of their policy, the rules under
     `Left to the stand-alone scripts:` into what is left out;

@@ -179,6 +179,32 @@ fn comments_of_a_person_describe_keys_and_values() {
     assert!(file.groups.len() == 1, "flat: no group is made");
 }
 
+/// A comment a blank line parts from its key describes the key all the same; the comment above
+/// another comment goes into the note.
+#[test]
+fn a_comment_describes_the_key_after_a_blank_line() {
+    let reg = parse(&[
+        "Windows Registry Editor Version 5.00",
+        "",
+        "; Tweaks of the lab",
+        "",
+        "; No lock screen",
+        "",
+        "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization]",
+        "\"NoLockScreen\"=dword:00000001",
+    ]);
+    let mut file = mine();
+    let done = file.import_reg(&reg, "lab.reg", "admx.mine").unwrap();
+    assert_eq!(done.rules, 1, "{:?} {:?}", done.left_out, ids(&file));
+    let lock = rule(&file, "admx.mine.no-lock-screen");
+    assert_eq!(lock.title, "No lock screen");
+    assert_eq!(lock.note, "Tweaks of the lab");
+    // The same file again leaves the list of what was left out as it is.
+    let before = file.skipped.len();
+    file.import_reg(&reg, "lab.reg", "admx.mine").unwrap();
+    assert_eq!(file.skipped.len(), before);
+}
+
 /// Without a comment, every key is a policy, named after its only value or its last segment.
 #[test]
 fn a_file_without_comments_gives_a_policy_a_key() {

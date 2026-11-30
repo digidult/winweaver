@@ -2,8 +2,9 @@
 //! of registry actions in one group of the file, described by the comments above it
 //! (`regfile::RuleNotes`, the convention the export writes too). A file of the program (with
 //! `; Rule <id>` blocks) gives a policy a rule; a file written by a person a policy each comment
-//! block right above a key or a value, and each key without a comment above it. Whatever a
-//! catalog cannot hold is left out with its reason, never a failure of the import.
+//! block above a key or a value (blank lines between them or not), and each key without a comment
+//! above it. Whatever a catalog cannot hold is left out with its reason, never a failure of the
+//! import.
 
 use serde_json::Value;
 
@@ -157,7 +158,13 @@ fn pieces(reg: &RegFile, left_out: &mut Vec<(String, String)>) -> Vec<Piece> {
                     .collect();
                 let mut notes = Vec::new();
                 let kept = sort_block(&block, &mut notes, left_out);
-                let next = lines.get(i);
+                // A person may leave a blank line between a comment and the key it describes; a
+                // file of the program never does.
+                let next = if program {
+                    lines.get(i)
+                } else {
+                    lines[i..].iter().find(|l| !matches!(l, Line::Blank))
+                };
                 let describes = matches!(next, Some(Line::Key { .. } | Line::Value { .. }));
                 let starts = if program {
                     kept.iter()
@@ -226,7 +233,7 @@ fn pieces(reg: &RegFile, left_out: &mut Vec<(String, String)>) -> Vec<Piece> {
                 }
                 fresh = false;
             }
-            Line::Blank => fresh = false,
+            Line::Blank => {}
             Line::Other(_) => {
                 left_out.push((format!("line {n}"), "not read".to_owned()));
                 fresh = false;
@@ -605,9 +612,12 @@ impl CatalogFile {
                 }
             }
         }
+        // The same file imported again names what it leaves out once.
         for (what, why) in &left_out {
-            next.skipped
-                .push((format!("{source}: {what}"), why.clone()));
+            let entry = (format!("{source}: {what}"), why.clone());
+            if !next.skipped.contains(&entry) {
+                next.skipped.push(entry);
+            }
         }
         result.left_out = left_out;
         *self = next;
