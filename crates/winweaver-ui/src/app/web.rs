@@ -4,7 +4,7 @@
 //! policy templates is imported at once, as WinWeaver loads the catalog files next to it: kept in
 //! the storage of the page, its options in the profiles. A file asked for another purpose (the
 //! other side of a comparison, the entries added to a Group Policy file, the accounts of a users
-//! file) comes by its bytes to a later frame.
+//! file, a registry file imported into a catalog) comes by its bytes to a later frame.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -23,6 +23,8 @@ pub(crate) enum Purpose {
     AddToPol,
     /// Its accounts go into the profile in front.
     UsersIntoProfile,
+    /// Its policies go into the catalog of the editor tab of this number.
+    RegIntoCatalog(usize),
 }
 
 /// The files that came from the dialog of the page: the purpose, the name and the bytes of each.
@@ -85,6 +87,10 @@ impl WinWeaver {
                         winweaver_core::pol::PolFile::parse(&bytes, &path).map(Added::Pol)
                     };
                     self.add_entries_to_pol(shell, added);
+                }
+                Purpose::RegIntoCatalog(tab) => {
+                    let file = text_of(&name, &bytes).and_then(|t| RegFile::parse(&t));
+                    self.regs_into_editor(shell, tab, vec![(name, file)]);
                 }
                 Purpose::UsersIntoProfile => {
                     let file = text_of(&name, &bytes)

@@ -9,9 +9,9 @@ crates/
 │                        resources (time zones, editions, the input languages and layouts Windows lists),
 │                        diff, bookmarks, i18n, render/ (the answer file, one file a pass), thispc/ (plan,
 │                        evaluate, judge, capture, report, an in-memory machine), scripts, import, apply,
-│                        admx/ (xml, templates, rules, file, compare, archive, merge), registry/ (data,
-│                        search, memory), regfile, security, users, userstore: pure Rust, no Windows API,
-│                        tested on any runner
+│                        admx/ (xml, templates, rules, file, compare, archive, merge, regimport),
+│                        registry/ (data, search, memory), regfile, security, users, userstore: pure
+│                        Rust, no Windows API, tested on any runner
 ├── winweaver-win/       Windows API: ffi (the wrappers once), native (thispc::Machine), registry, accounts,
 │                        dism, apps, locales, users, execute/ (the plan run natively, one function an
 │                        operation, the hive of the default user), the start of the helper elevated
@@ -249,13 +249,15 @@ The repository, folder by folder and module by module.
 │   │                      of the audit script, an in-memory machine), scripts (stand-alone Apply, Revert,
 │   │                      Audit and Undo scripts), import (an answer file or an old JSON profile as a
 │   │                      profile), apply (the plan of a native apply, return or undo, the backup format of
-│   │                      the scripts), admx/ (xml, templates, rules, file, compare, archive, merge: ADMX and
-│   │                      ADML to rules, catalog files .wwcatalog, their check, merge), registry/ (data: the
+│   │                      the scripts), admx/ (xml, templates, rules, file, compare, archive, merge,
+│   │                      regimport: ADMX and ADML to rules, catalog files .wwcatalog, their check, merge,
+│   │                      registry files into a catalog file), registry/ (data: the
 │   │                      one type of a value in the types of regedit, search, memory: keys and values, paths
 │   │                      of regedit, the rules that write a key, a registry in memory), regfile (`.reg`
-│   │                      files: every line kept, the registry steps of a plan as a file), security (the
-│   │                      owner and the access list of a key in SDDL), users (.wwusers files: the accounts,
-│   │                      the checks, the plan of an operation, the script), userstore (their passwords
+│   │                      files: every line kept, the registry steps of a plan as a file, RuleNotes: the
+│   │                      comments of a rule), security (the owner and the access list of a key in SDDL),
+│   │                      users (.wwusers files: the accounts, the checks, the plan of an operation, the
+│   │                      script), userstore (their passwords
 │   │                      encrypted), export (the scripts and registry files of a profile, a selection
 │   │                      or a diff, for the window and the command line), pol (Group Policy files,
 │   │                      PReg); tests/ on the real data, src/<module>/tests.rs for the folders

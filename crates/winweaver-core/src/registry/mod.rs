@@ -92,6 +92,28 @@ pub fn normalize(path: &str) -> Option<String> {
     })
 }
 
+/// A key of a registry file in the form a catalog writes, the inverse of `normalize`: the machine
+/// (`HKLM:\`, the classes root under `HKLM:\SOFTWARE\Classes\`), the current user (`HKCU:\`), the
+/// default user profile the registry files of the program load at `HKEY_USERS\UnattendDefault`
+/// (`DU:\`) and the other users (`HKU:\`). `None` for a hive alone, another root or a path
+/// `normalize` refuses.
+pub fn catalog_form(path: &str) -> Option<String> {
+    let full = normalize(path)?;
+    let (hive, rest) = full.split_once('\\')?;
+    Some(match hive {
+        "HKEY_LOCAL_MACHINE" => format!("HKLM:\\{rest}"),
+        "HKEY_CLASSES_ROOT" => format!("HKLM:\\SOFTWARE\\Classes\\{rest}"),
+        "HKEY_CURRENT_USER" => format!("HKCU:\\{rest}"),
+        "HKEY_USERS" => match rest.split_once('\\') {
+            Some((user, key)) if user.eq_ignore_ascii_case("UnattendDefault") => {
+                format!("DU:\\{key}")
+            }
+            _ => format!("HKU:\\{rest}"),
+        },
+        _ => return None,
+    })
+}
+
 /// A key in the forms a search finds it in, a line each: as written, as regedit names it
 /// (`HKEY_LOCAL_MACHINE\X`) and with the short name of its hive (`HKLM\X`).
 pub fn key_forms(path: &str) -> String {

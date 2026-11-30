@@ -158,7 +158,7 @@ pub(crate) struct Filter {
 }
 
 /// A row of the tree of a catalog: a group or a policy.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum TreeKey {
     Group(String),
     Rule(String),
@@ -174,6 +174,18 @@ pub(crate) struct RowStyle<'a> {
     pub(crate) counts: bool,
     /// A `.off` rule drawn muted.
     pub(crate) mute_off: bool,
+    /// The marks of the rows of the editor: every row with a check box, on for a marked one;
+    /// `None` for no check box.
+    pub(crate) marks: Option<&'a HashSet<TreeKey>>,
+}
+
+/// The check box of a row: none outside the editor, on for a marked row.
+fn mark(style: &RowStyle, key: TreeKey) -> tree::Check {
+    match style.marks {
+        None => tree::Check::None,
+        Some(marks) if marks.contains(&key) => tree::Check::On,
+        Some(_) => tree::Check::Off,
+    }
 }
 
 /// The rows of the tree under a group: the group, the groups in it and its policies.
@@ -205,7 +217,7 @@ pub(crate) fn catalog_rows(
         } else {
             String::new()
         },
-        check: tree::Check::None,
+        check: mark(style, TreeKey::Group(group.id.clone())),
         open: Some(open),
         muted: false,
         icon: None,
@@ -227,7 +239,7 @@ pub(crate) fn catalog_rows(
             depth: depth + 1,
             title: rule_texts(file, style.lang, rule).0.to_owned(),
             right: String::new(),
-            check: tree::Check::None,
+            check: mark(style, TreeKey::Rule(rule.id.clone())),
             open: None,
             muted: style.mute_off && rule.id.ends_with(".off"),
             icon: None,
@@ -276,6 +288,7 @@ pub fn catalog_view(
         filter: Some(&filter),
         counts: true,
         mute_off: false,
+        marks: None,
     };
     let mut rows = Vec::new();
     for root in roots(file) {

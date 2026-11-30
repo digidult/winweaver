@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} nilai dari {rules} opsi dalam file registri baru",
   "No account in the profile: Windows Setup asks for a local account during the installation": "Tidak ada akun di profil: Penyiapan Windows meminta akun lokal selama instalasi",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Saat Penyiapan Windows meminta akun, aturan {id} sebaiknya aktif, agar yang diminta akun lokal, bukan akun Microsoft",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Tidak ada akun: Penyiapan Windows meminta akun lokal selama instalasi. Aturan oobe.hide-online-account dan install.bypass-nro mencegahnya meminta akun Microsoft."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Tidak ada akun: Penyiapan Windows meminta akun lokal selama instalasi. Aturan oobe.hide-online-account dan install.bypass-nro mencegahnya meminta akun Microsoft.",
+  "Unmark": "Hapus tanda",
+  "Mark": "Tandai",
+  "Move the marked here": "Pindahkan yang ditandai ke sini",
+  "Import registry files": "Impor file registri",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Setiap kebijakan dari file masuk ke grup yang dipilih, dengan deskripsi dari komentar di atas kunci dan nilainya",
+  "{n} marked": "{n} ditandai",
+  "Move into the selected group": "Pindahkan ke grup yang dipilih",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Memindahkan kebijakan dan grup yang ditandai ke grup yang dipilih, atau ke grup kebijakan yang dipilih",
+  "Clear the marks": "Hapus semua tanda",
+  "The catalog has no group": "Katalog ini tidak punya grup",
+  "Import registry files into the catalog": "Impor file registri ke katalog",
+  "{n} policies imported from {file}": "{n} kebijakan diimpor dari {file}",
+  "{file} was not imported": "{file} tidak diimpor",
+  "To a catalog": "Ke katalog"
 }

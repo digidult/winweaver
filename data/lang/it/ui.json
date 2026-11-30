@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} valori di {rules} opzioni in un nuovo file di registro",
   "No account in the profile: Windows Setup asks for a local account during the installation": "Nessun account nel profilo: il programma di installazione di Windows chiede un account locale durante l'installazione",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Quando il programma di installazione di Windows chiede l'account, la regola {id} dovrebbe essere attiva, perché chieda un account locale e non un account Microsoft",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Nessun account: il programma di installazione di Windows chiede un account locale durante l'installazione. Le regole oobe.hide-online-account e install.bypass-nro gli impediscono di chiedere un account Microsoft."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Nessun account: il programma di installazione di Windows chiede un account locale durante l'installazione. Le regole oobe.hide-online-account e install.bypass-nro gli impediscono di chiedere un account Microsoft.",
+  "Unmark": "Togli il segno",
+  "Mark": "Segna",
+  "Move the marked here": "Sposta qui gli elementi segnati",
+  "Import registry files": "Importa file di registro",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Ogni criterio dei file va nel gruppo selezionato, descritto dai commenti sopra le sue chiavi e i suoi valori",
+  "{n} marked": "{n} segnati",
+  "Move into the selected group": "Sposta nel gruppo selezionato",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Sposta i criteri e i gruppi segnati nel gruppo selezionato o nel gruppo del criterio selezionato",
+  "Clear the marks": "Togli tutti i segni",
+  "The catalog has no group": "Il catalogo non ha alcun gruppo",
+  "Import registry files into the catalog": "Importa file di registro nel catalogo",
+  "{n} policies imported from {file}": "{n} criteri importati da {file}",
+  "{file} was not imported": "{file} non è stato importato",
+  "To a catalog": "In un catalogo"
 }

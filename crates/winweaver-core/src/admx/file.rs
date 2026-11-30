@@ -553,6 +553,91 @@ impl CatalogFile {
         Ok(count)
     }
 
+    /// Moves policies (each with its Disabled rule `<id>.off`) and groups (with what they hold)
+    /// into the group `into`; a group may also go right under a root of the tree, as the form of
+    /// a group allows, a policy only into a group of the file. A group never goes into itself or
+    /// a group inside it, and one whose ancestor moves too stays under its ancestor. The whole
+    /// file is checked and a failure changes nothing; the count of the policies and groups moved.
+    pub fn move_into(
+        &mut self,
+        rules: &[String],
+        groups: &[String],
+        into: &str,
+    ) -> Result<usize, String> {
+        let root = TREE_ROOTS.contains(&into);
+        if !root && !self.groups.iter().any(|g| g.id == into) {
+            return Err(format!("the file has no group {into}"));
+        }
+        if root && !rules.is_empty() {
+            return Err("a policy goes into a group of the file".to_owned());
+        }
+        let parent_of = |id: &str| {
+            self.groups
+                .iter()
+                .find(|g| g.id == id)
+                .and_then(|g| g.parent.clone())
+        };
+        // Whether a group is `top` or inside it.
+        let inside = |group: &str, top: &str| {
+            let mut next = Some(group.to_owned());
+            for _ in 0..=self.groups.len() {
+                match next {
+                    Some(g) if g == top => return true,
+                    Some(g) => next = parent_of(&g),
+                    None => return false,
+                }
+            }
+            false
+        };
+        let mut next = self.clone();
+        let mut count = 0;
+        for g in groups {
+            if !self.groups.iter().any(|x| x.id == *g) {
+                return Err(format!("the file has no group {g}"));
+            }
+            if inside(into, g) {
+                return Err(format!(
+                    "the group {g} cannot go into itself or into a group inside it"
+                ));
+            }
+            let ancestor = groups
+                .iter()
+                .any(|a| a != g && parent_of(g).is_some_and(|p| inside(&p, a)));
+            if ancestor {
+                continue;
+            }
+            if let Some(x) = next.groups.iter_mut().find(|x| x.id == *g) {
+                x.parent = Some(into.to_owned());
+                count += 1;
+            }
+        }
+        let mut moved: Vec<&str> = Vec::new();
+        for id in rules {
+            let base = id.strip_suffix(".off").unwrap_or(id);
+            if moved.contains(&base) {
+                continue;
+            }
+            let off = format!("{base}.off");
+            let mut found = false;
+            for r in next
+                .rules
+                .iter_mut()
+                .filter(|r| r.id == base || r.id == off)
+            {
+                r.group = into.to_owned();
+                found = true;
+            }
+            if !found {
+                return Err(format!("the file has no policy {id}"));
+            }
+            moved.push(base);
+            count += 1;
+        }
+        next.check()?;
+        *self = next;
+        Ok(count)
+    }
+
     /// A new group of the file under one of its groups; its id.
     pub fn new_group(&mut self, parent: &str, title: &str) -> Result<String, String> {
         let title = title.trim();
@@ -783,7 +868,7 @@ impl CatalogFile {
 /// The checks of an action of a catalog file beyond the ones of the built-in catalog: the forms
 /// of its registry keys and safe texts where the registry, a script or the answer file takes
 /// them.
-fn check_action(r: &Rule, a: &Action) -> Result<(), String> {
+pub(super) fn check_action(r: &Rule, a: &Action) -> Result<(), String> {
     let unsafe_text = || Err(format!("the rule {} writes an unsafe text", r.id));
     let texts: Vec<&str> = match a {
         Action::Reg {
@@ -858,7 +943,7 @@ fn check_action(r: &Rule, a: &Action) -> Result<(), String> {
 
 /// Whether a text is an id of an import: `admx.` and the characters of an id after it, within
 /// the length of an id.
-fn import_id(id: &str) -> Result<(), String> {
+pub(super) fn import_id(id: &str) -> Result<(), String> {
     let rest = id.strip_prefix("admx.").unwrap_or_default();
     if rest.is_empty() || !check::is_safe_id(id) || id.len() > 200 || id.ends_with('.') {
         return Err(format!(

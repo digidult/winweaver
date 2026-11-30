@@ -297,6 +297,38 @@ change, read the section of the part it touches.
   parameter; `ParamRow`: the values of a choice). Apply goes through `CatalogFile::put_rule_with_texts` or
   `put_group`, which check the whole file, and the form starts again from the file. Save (Ctrl+S) checks
   and writes the file and loads a loaded import again; a removal asks first.
+- Registry files into a catalog file (`admx::regimport`, `CatalogFile::import_reg`, the editor's
+  `EditorDoc::import_reg`, `CatalogAct::ImportReg` with the paths for a test and `None` for the dialog,
+  `RegFileAct::ToCatalog`, `WinWeaver::regs_into_editor`; a browser picks one file, `Purpose::RegIntoCatalog`):
+  - the policies: a file with a `; Rule <id>` line is a file of the program, every `; Rule` block one
+    policy with every key and value up to the next one; in a file of a person a comment block right
+    above a key or a value starts a policy (above a value, inside the open key), and a key without a
+    comment right above it starts one of its own, titled by its only value or the last segment of the
+    key. A block that no key or value follows directly goes into the note of the next policy (of the
+    last one at the end). The comments the program writes for itself are not copied: the title and
+    `Made by WinWeaver` of the head, the lines of the default user, `The list replaces...`; `Not in a
+    registry file:` and `Not a key of the registry:` go into the note of their policy, the rules under
+    `Left to the stand-alone scripts:` into what is left out;
+  - the keys: `registry::catalog_form`, the inverse of `normalize` (`HKEY_CLASSES_ROOT` under
+    `HKLM:\SOFTWARE\Classes`, `HKEY_USERS\UnattendDefault` as `DU:\`, another root left out); a value
+    of a type a catalog has no kind for (REG_NONE, the rare ones), a key deletion, a key without values,
+    a line not read, a word in braces that would be read as a parameter and unsafe characters are left
+    out with their reasons (`RegImport::left_out`, also in `skipped` as `<file>: <what>`), never a
+    failure;
+  - the rules: `admx.<file id>.<slug of the title or the id>`, an id of an import in `; Rule` kept; the
+    machine keys in the phase specialize, `DU:` and `HKU:` in the default user, `HKCU:` in the first
+    sign-in; a policy of several kinds of keys is a rule each (`-user`, `-current-user` after the id),
+    since a rule has one phase. An id taken by a rule with the same actions is that rule (its texts
+    updated where the import has some, its group, links and level kept unless a level is named), by
+    another one a free id (`-2`, `-3`). Every policy goes into the group asked for, flat;
+  - atomic: the work is on a copy checked whole; a rule the check refuses leaves out only itself, and a
+    group under a root that refuses registry rules returns the error of the check, changing nothing.
+- Moving by hand (`CatalogFile::move_into`, `EditorDoc::marks` and `move_marked`): the check boxes of
+  the editor tree (`RowStyle::marks`, `None` in the catalog tab) and its context menu
+  (`tree::show_with_menu`) mark policies and groups; a policy moves with its `.off` rule, a group with
+  everything in it, right under a root of the tree only as a group; a group never into itself or a group
+  inside it, one whose ancestor moves too stays under it; the whole file is checked and a refusal
+  changes nothing. The marks of what left the file are dropped at every frame.
 - The renames of a catalog file: `CatalogFile::rename_rule` (the policy and its `.off` rule, the
   requires and conflicts, the keys of the translations), `rename_group` (the parents, the groups of the
   rules, the translations) and `rename_id` (the id of the file and every id that is `admx.<old id>` or
@@ -452,9 +484,14 @@ change, read the section of the part it touches.
 
 - The lines of a plan in a registry file (`RegFile::from_plan_described`, `RegFile::plan_lines`): every
   rule starts with a blank line and the comment `; Rule <id>` (which the outline turns into a link),
-  then its title and its description in lines of at most 100 characters (`export::describe`: the
-  translation of the interface in the window, English in `--reg`), then its keys and values; the notes
-  of the hive of the default user come before the rules when the plan writes it. `from_plan` is the same
+  then its texts (`regfile::RuleNotes`: the title, the description with `;` between two paragraphs,
+  then the labelled fields of `regfile::LABELS` that are not empty, the level unless optional) in lines
+  of at most 100 characters (`export::describe`: the translation of the interface in the window, English
+  in `--reg`), then its keys and values; the notes of the hive of the default user come before the
+  rules when the plan writes it. `RuleNotes::parse` reads the same convention back, for the import into
+  a catalog (section 3); a change of the comments the export writes changes both, and the comments the
+  program writes for itself (`MADE_BY`, `DEFAULT_USER`, `LIST_REPLACES`, `NOT_IN_FILE`, `NOT_A_KEY`,
+  `LEFT_TO_SCRIPTS`) are constants the import recognises. `from_plan` is the same
   without descriptions. To .reg of a profile (`RegFileAct::AddRules`, `WinWeaver::rules_to_reg_file`)
   plans the selected rule as on with its parameters, or the rules of the selected group in effect, and
   adds the lines before the last empty lines of the file (`RegFileDoc::add_lines`) or makes a new tab

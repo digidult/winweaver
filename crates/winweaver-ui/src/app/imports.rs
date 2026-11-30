@@ -841,6 +841,120 @@ impl WinWeaver {
         shell.active = from;
     }
 
+    /// Imports registry files into the catalog in the editor in front: the ones a dialog picks
+    /// (`None`; a browser asks its page, and the file comes to a later frame), or these.
+    pub(crate) fn import_reg_files(
+        &mut self,
+        shell: &mut Shell<WinWeaver>,
+        paths: Option<Vec<PathBuf>>,
+    ) {
+        let target = shell.active;
+        if !matches!(shell.docs.get(target), Some(Doc::CatalogEdit(_))) {
+            return;
+        }
+        let title = tr("Import registry files into the catalog");
+        let paths = match paths {
+            Some(paths) => paths,
+            None => {
+                #[cfg(target_arch = "wasm32")]
+                {
+                    let filters = vec![super::web::kind(
+                        tr("Registry files"),
+                        &[regfile::EXTENSION],
+                    )];
+                    self.pick_for(super::web::Purpose::RegIntoCatalog(target), title, filters);
+                    return;
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let picked = crate::dialogs::FileDialog::new()
+                        .set_title(title)
+                        .add_filter(tr("Registry files"), &[regfile::EXTENSION])
+                        .pick_files();
+                    match picked {
+                        Some(paths) => paths,
+                        None => return,
+                    }
+                }
+            }
+        };
+        let files = paths
+            .iter()
+            .map(|p| (jsonfile::display_name(p), RegFile::load(p)))
+            .collect();
+        self.regs_into_editor(shell, target, files);
+    }
+
+    /// Imports the registry file in front, as its tab holds it, into the catalog of an editor tab
+    /// or (`None`) of a new catalog; the registry file stays in front.
+    pub(crate) fn reg_file_to_catalog(
+        &mut self,
+        shell: &mut Shell<WinWeaver>,
+        target: Option<usize>,
+    ) {
+        let from = shell.active;
+        let Some(Doc::RegFile(r)) = shell.docs.get(from) else {
+            return;
+        };
+        let file = r.file.clone();
+        let name = jsonfile::display_name(&r.path);
+        let target = match target {
+            Some(i) => i,
+            None => {
+                self.new_catalog(shell);
+                shell.active
+            }
+        };
+        self.regs_into_editor(shell, target, vec![(name, Ok(file))]);
+        shell.active = from;
+    }
+
+    /// Imports registry files read (a name and the file, or why it was not read, each) into the
+    /// selected group of the catalog of the editor tab `target`: the status bar counts what came
+    /// in, the log names what was left out and why, an error shows in the editor.
+    pub(crate) fn regs_into_editor(
+        &mut self,
+        shell: &mut Shell<WinWeaver>,
+        target: usize,
+        files: Vec<(String, Result<RegFile, String>)>,
+    ) {
+        let Some(Doc::CatalogEdit(e)) = shell.docs.get_mut(target) else {
+            return;
+        };
+        let mut status: Vec<String> = Vec::new();
+        let mut log: Vec<String> = Vec::new();
+        for (name, file) in files {
+            let done = file.and_then(|f| e.import_reg(&f, &name));
+            match done {
+                Ok(done) => {
+                    let n = done.rules;
+                    let mut text = trf(
+                        "{n} policies imported from {file}",
+                        &[("n", &n), ("file", &name)],
+                    );
+                    if !done.left_out.is_empty() {
+                        let left = done.left_out.len();
+                        text.push_str(", ");
+                        text.push_str(&trf("{n} left out", &[("n", &left)]));
+                    }
+                    status.push(text);
+                    for (what, why) in &done.left_out {
+                        log.push(format!("{name}: {what}: {why}"));
+                    }
+                }
+                Err(err) => {
+                    status.push(trf("{file} was not imported", &[("file", &name)]));
+                    log.push(format!("{name}: {err}"));
+                    e.error = Some(err);
+                }
+            }
+        }
+        shell.status = status.join("; ");
+        for line in log {
+            shell.log("WARN", &format!("registry file into a catalog: {line}"));
+        }
+    }
+
     /// Saves the report of the comparison in front as a Markdown file.
     pub(crate) fn save_comparison(&mut self, shell: &mut Shell<WinWeaver>) {
         let Some(Doc::Compare(doc)) = shell.docs.get(shell.active) else {
@@ -921,6 +1035,7 @@ impl WinWeaver {
             CatalogAct::ImportOpen => self.import_open_catalog(shell, false),
             CatalogAct::ImportOpenConfirmed => self.import_open_catalog(shell, true),
             CatalogAct::CopyTo(target) => self.copy_to_catalog(shell, target),
+            CatalogAct::ImportReg(paths) => self.import_reg_files(shell, paths),
             act @ (CatalogAct::CompareSelect(_)
             | CatalogAct::CompareExpand(..)
             | CatalogAct::CompareShow(_)

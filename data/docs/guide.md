@@ -234,6 +234,16 @@ source you trust. The field **Id** with **Rename** gives a policy, a group or th
 across the catalog; a new id of the catalog renames its file and every id named after the old one
 (`admx.custom-1.mute` becomes `admx.office.mute`), and at the save the open profiles and the bookmarks follow.
 
+**Import registry files** in the bar of the editor brings `.reg` files into the catalog, and **To a
+catalog** in the bar of a registry file tab does the same with the file of the tab. Every policy of a file
+becomes a policy of the selected group. The comment lines right above a key or a value describe it: the first
+line is the title, the next lines the description (an empty `;` line starts a new paragraph), and a line such
+as `; Risk: ...`, `; Note: ...` or `; Level: recommended` fills that field. A key without a comment above it
+becomes a policy of its own. A registry file the program saved from a profile comes back with every text of
+its rules. What a catalog cannot hold (the deletion of a key, a value of a rare type) is left out and named in
+the log. To sort the policies afterwards, tick them (and groups too) in the tree, select the group they belong
+in and press **Move into the selected group**, or right-click a group and choose **Move the marked here**.
+
 The comparison opens in a tab: the policies that differ in the tree of their categories, with switches
 for the ones only in the first catalog, only in the second and the different ones, and the selected
 policy as it is in both catalogs side by side. **Save the report** writes the report as a Markdown file,

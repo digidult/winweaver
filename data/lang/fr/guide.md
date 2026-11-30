@@ -262,6 +262,19 @@ id dans tout le catalogue ; un nouvel id du catalogue renomme son fichier et cha
 (`admx.custom-1.mute` devient `admx.office.mute`), et à l'enregistrement les profils ouverts et les signets
 suivent.
 
+**Importer des fichiers de registre** dans la barre de l'éditeur ajoute des fichiers `.reg` au catalogue,
+et **Vers un catalogue** dans la barre d'un onglet de fichier de registre fait de même avec le fichier de cet
+onglet. Chaque stratégie d'un fichier devient une stratégie du groupe sélectionné. Les lignes de commentaire
+juste au-dessus d'une clé ou d'une valeur la décrivent : la première ligne est le titre, les suivantes la
+description (une ligne `;` vide commence un nouveau paragraphe), et une ligne comme `; Risk: ...`,
+`; Note: ...` ou `; Level: recommended` remplit ce champ. Une clé sans commentaire au-dessus devient une
+stratégie à part entière. Un fichier de registre que le programme a enregistré depuis un profil revient avec
+tous les textes de ses règles. Ce qu'un catalogue ne peut pas contenir (la suppression d'une clé, une valeur
+d'un type rare) est laissé de côté et noté dans le journal. Pour ranger ensuite les stratégies, cochez-les
+(les groupes aussi) dans l'arborescence, sélectionnez le groupe qui leur convient et cliquez sur **Déplacer
+dans le groupe sélectionné**, ou faites un clic droit sur un groupe et choisissez **Déplacer ici les éléments
+marqués**.
+
 La comparaison s'ouvre dans un onglet : les stratégies qui diffèrent dans l'arbre de leurs catégories,
 avec des cases pour celles du premier catalogue seul, du second seul et les différentes, et la stratégie
 sélectionnée telle qu'elle est dans les deux catalogues, côte à côte. **Enregistrer le rapport** écrit le

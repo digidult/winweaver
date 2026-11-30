@@ -256,6 +256,18 @@ catálogo un id nuevo en todo el catálogo; un id nuevo del catálogo renombra s
 según el anterior (`admx.custom-1.mute` pasa a ser `admx.office.mute`), y al guardar los perfiles abiertos y
 los marcadores lo siguen.
 
+**Importar archivos de registro** en la barra del editor trae archivos `.reg` al catálogo, y **A un
+catálogo** en la barra de una pestaña de archivo de registro hace lo mismo con el archivo de esa pestaña. Cada
+directiva de un archivo pasa a ser una directiva del grupo seleccionado. La describen las líneas de comentario
+justo encima de una clave o un valor: la primera línea es el título, las siguientes la descripción (una línea
+`;` vacía empieza un párrafo nuevo), y una línea como `; Risk: ...`, `; Note: ...` o `; Level: recommended`
+rellena ese campo. Una clave sin comentario encima se convierte en una directiva propia. Un archivo de registro
+que el programa guardó desde un perfil vuelve con todos los textos de sus reglas. Lo que un catálogo no puede
+contener (el borrado de una clave, un valor de un tipo poco común) se omite y se anota en el registro de la
+aplicación. Para ordenar después las directivas, márquelas (también grupos) en el árbol, seleccione el grupo
+que les corresponde y pulse **Mover al grupo seleccionado**, o haga clic derecho en un grupo y elija **Mover
+aquí lo marcado**.
+
 La comparación se abre en una pestaña: las directivas que difieren en el árbol de sus categorías, con
 interruptores para las que solo están en el primer catálogo, solo en el segundo y las distintas, y la
 directiva seleccionada tal como está en los dos catálogos, lado a lado. **Guardar el informe** escribe el

@@ -370,6 +370,9 @@ pub enum CatalogAct {
     /// Copies the selected policy or group of the catalog tab in front into the catalog of an
     /// editor tab (its number), or (`None`) into a new catalog.
     CopyTo(Option<usize>),
+    /// Imports registry files into the selected group of the catalog in the editor in front:
+    /// the ones a dialog picks (`None`), or these.
+    ImportReg(Option<Vec<std::path::PathBuf>>),
 }
 
 /// The acts of the imports of policy templates.
@@ -472,6 +475,9 @@ pub enum RegFileAct {
     /// Copies the selected option of the profile in front, or the options in effect of its
     /// selected group, into the registry file of a tab (by its index) or a new one.
     AddRules(Option<usize>),
+    /// Imports the registry file in front, as it is in its tab, into the catalog of an editor
+    /// tab (its number), or (`None`) into a new catalog.
+    ToCatalog(Option<usize>),
 }
 
 #[cfg(all(test, feature = "full"))]

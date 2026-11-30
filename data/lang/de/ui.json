@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} Werte aus {rules} Optionen in einer neuen Registrierungsdatei",
   "No account in the profile: Windows Setup asks for a local account during the installation": "Kein Konto im Profil: das Windows-Setup fragt während der Installation nach einem lokalen Konto",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Wenn das Windows-Setup nach dem Konto fragt, sollte die Regel {id} eingeschaltet sein, damit es nach einem lokalen Konto und nicht nach einem Microsoft-Konto fragt",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Kein Konto: das Windows-Setup fragt während der Installation nach einem lokalen Konto. Die Regeln oobe.hide-online-account und install.bypass-nro halten es davon ab, ein Microsoft-Konto zu verlangen."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Kein Konto: das Windows-Setup fragt während der Installation nach einem lokalen Konto. Die Regeln oobe.hide-online-account und install.bypass-nro halten es davon ab, ein Microsoft-Konto zu verlangen.",
+  "Unmark": "Markierung aufheben",
+  "Mark": "Markieren",
+  "Move the marked here": "Markierte hierher verschieben",
+  "Import registry files": "Registrierungsdateien importieren",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Jede Richtlinie der Dateien landet in der ausgewählten Gruppe, beschrieben durch die Kommentare über ihren Schlüsseln und Werten",
+  "{n} marked": "{n} markiert",
+  "Move into the selected group": "In die ausgewählte Gruppe verschieben",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Verschiebt die markierten Richtlinien und Gruppen in die ausgewählte Gruppe oder in die Gruppe der ausgewählten Richtlinie",
+  "Clear the marks": "Alle Markierungen aufheben",
+  "The catalog has no group": "Der Katalog hat keine Gruppe",
+  "Import registry files into the catalog": "Registrierungsdateien in den Katalog importieren",
+  "{n} policies imported from {file}": "{n} Richtlinien aus {file} importiert",
+  "{file} was not imported": "{file} wurde nicht importiert",
+  "To a catalog": "In einen Katalog"
 }

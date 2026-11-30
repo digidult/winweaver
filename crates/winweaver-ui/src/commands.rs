@@ -56,11 +56,12 @@ pub enum Menu {
     CopyTo,
     PolRoot,
     ToRegFile,
+    ToCatalog,
 }
 
 #[cfg(feature = "full")]
 impl Menu {
-    const ALL: [Menu; 9] = [
+    const ALL: [Menu; 10] = [
         Menu::ThisPc,
         Menu::CompareProfile,
         Menu::Catalogs,
@@ -70,6 +71,7 @@ impl Menu {
         Menu::CopyTo,
         Menu::PolRoot,
         Menu::ToRegFile,
+        Menu::ToCatalog,
     ];
 
     /// The menu by the number of its button.
@@ -92,6 +94,7 @@ impl Menu {
             Menu::CopyTo => (icons::DUPLICATE, tr("Copy to"), 280.0),
             Menu::PolRoot => (icons::REGISTRY, tr("Root"), 300.0),
             Menu::ToRegFile => (icons::PAGE, tr("To .reg"), 300.0),
+            Menu::ToCatalog => (icons::PACKAGE, tr("To a catalog"), 280.0),
         };
         ww::commands::menu(icon, label, width, self as usize)
     }
@@ -299,7 +302,15 @@ impl WinWeaver {
                 Menu::CopyTo.item(),
                 Menu::Pol.item(),
             ],
-            Some(Doc::CatalogEdit(_)) => vec![save()],
+            Some(Doc::CatalogEdit(_)) => vec![
+                save(),
+                Item::Separator,
+                cmd(
+                    icons::IMPORT,
+                    tr("Import registry files"),
+                    CatalogAct::ImportReg(None),
+                ),
+            ],
             Some(Doc::RegFile(d)) => {
                 let key = d.selected_key();
                 vec![
@@ -338,6 +349,7 @@ impl WinWeaver {
                     ),
                     #[cfg(feature = "pc")]
                     Menu::RegFileApply.item(),
+                    Menu::ToCatalog.item(),
                     Item::Separator,
                     if shell.settings.extra.regfile_tree {
                         cmd(icons::PAGE, tr("List"), RegFileAct::Outline(false))

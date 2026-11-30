@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{rules} seçeneğin {n} değeri yeni bir kayıt defteri dosyasında",
   "No account in the profile: Windows Setup asks for a local account during the installation": "Profilde hesap yok: Windows Kurulumu yükleme sırasında yerel bir hesap ister",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Windows Kurulumu hesabı sorduğunda {id} kuralı açık olmalıdır; böylece Microsoft hesabı değil yerel bir hesap ister",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Hesap yok: Windows Kurulumu yükleme sırasında yerel bir hesap ister. oobe.hide-online-account ve install.bypass-nro kuralları onun bir Microsoft hesabı istemesini önler."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Hesap yok: Windows Kurulumu yükleme sırasında yerel bir hesap ister. oobe.hide-online-account ve install.bypass-nro kuralları onun bir Microsoft hesabı istemesini önler.",
+  "Unmark": "İşareti kaldır",
+  "Mark": "İşaretle",
+  "Move the marked here": "İşaretlileri buraya taşı",
+  "Import registry files": "Kayıt dosyalarını içe aktar",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Dosyalardaki her ilke seçili gruba gider; açıklaması anahtar ve değerlerinin üstündeki yorumlardan alınır",
+  "{n} marked": "{n} işaretli",
+  "Move into the selected group": "Seçili gruba taşı",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "İşaretli ilkeleri ve grupları seçili gruba ya da seçili ilkenin grubuna taşır",
+  "Clear the marks": "Tüm işaretleri kaldır",
+  "The catalog has no group": "Katalogda hiç grup yok",
+  "Import registry files into the catalog": "Kayıt dosyalarını kataloğa aktar",
+  "{n} policies imported from {file}": "{file} dosyasından {n} ilke içe aktarıldı",
+  "{file} was not imported": "{file} içe aktarılmadı",
+  "To a catalog": "Bir kataloğa"
 }

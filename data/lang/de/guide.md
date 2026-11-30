@@ -256,6 +256,18 @@ Richtlinie, einer Gruppe oder dem ganzen Katalog eine neue ID im ganzen Katalog;
 benennt seine Datei und jede nach der alten benannte ID um (`admx.custom-1.mute` wird `admx.office.mute`), und
 beim Speichern folgen die offenen Profile und die Lesezeichen.
 
+**Registrierungsdateien importieren** in der Leiste des Editors holt `.reg`-Dateien in den Katalog, und
+**In einen Katalog** in der Leiste eines Tabs mit einer Registrierungsdatei macht dasselbe mit der Datei dieses
+Tabs. Jede Richtlinie einer Datei wird eine Richtlinie der ausgewählten Gruppe. Die Kommentarzeilen direkt über
+einem Schlüssel oder einem Wert beschreiben sie: Die erste Zeile ist der Titel, die folgenden die Beschreibung
+(eine leere Zeile `;` beginnt einen neuen Absatz), und eine Zeile wie `; Risk: ...`, `; Note: ...` oder
+`; Level: recommended` füllt das jeweilige Feld. Ein Schlüssel ohne Kommentar darüber wird eine eigene
+Richtlinie. Eine Registrierungsdatei, die das Programm aus einem Profil gespeichert hat, kommt mit allen Texten
+ihrer Regeln zurück. Was ein Katalog nicht fassen kann (das Löschen eines Schlüssels, ein Wert eines seltenen
+Typs), wird ausgelassen und im Protokoll genannt. Um die Richtlinien danach zu ordnen, markieren Sie sie (auch
+Gruppen) im Baum, wählen die passende Gruppe und klicken **In die ausgewählte Gruppe verschieben**, oder Sie
+klicken mit der rechten Maustaste auf eine Gruppe und wählen **Markierte hierher verschieben**.
+
 Der Vergleich öffnet sich in einem Tab: die abweichenden Richtlinien im Baum ihrer Kategorien, mit
 Schaltern für die nur im ersten Katalog, nur im zweiten und die unterschiedlichen, und die gewählte
 Richtlinie, wie sie in beiden Katalogen ist, nebeneinander. **Bericht speichern** schreibt den Bericht

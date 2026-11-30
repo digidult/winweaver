@@ -598,6 +598,7 @@ impl WinWeaver {
             }
             RegFileAct::Apply(scope) => self.apply_reg_file_to_pc(shell, scope),
             RegFileAct::AddRules(target) => self.rules_to_reg_file(shell, target),
+            RegFileAct::ToCatalog(target) => self.reg_file_to_catalog(shell, target),
             RegFileAct::ClearMessages => {
                 if let Some(Doc::RegFile(d)) = shell.docs.get_mut(shell.active) {
                     d.applied.clear();

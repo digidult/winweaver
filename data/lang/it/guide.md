@@ -246,6 +246,17 @@ si importa solo dopo una domanda: importate un catalogo così solo da una fonte 
 un nuovo id del catalogo rinomina il suo file e ogni id chiamato come il vecchio (`admx.custom-1.mute` diventa
 `admx.office.mute`), e al salvataggio i profili aperti e i segnalibri seguono.
 
+**Importa file di registro** nella barra dell'editor porta file `.reg` nel catalogo, e **In un
+catalogo** nella barra di una scheda di file di registro fa lo stesso con il file di quella scheda. Ogni
+criterio di un file diventa un criterio del gruppo selezionato. Lo descrivono le righe di commento subito
+sopra una chiave o un valore: la prima riga è il titolo, le successive la descrizione (una riga `;` vuota
+inizia un nuovo paragrafo), e una riga come `; Risk: ...`, `; Note: ...` o `; Level: recommended` compila quel
+campo. Una chiave senza commento sopra diventa un criterio a sé. Un file di registro che il programma ha
+salvato da un profilo torna con tutti i testi delle sue regole. Ciò che un catalogo non può contenere
+(l'eliminazione di una chiave, un valore di un tipo raro) viene escluso e annotato nel log. Per ordinare poi i
+criteri, spuntali (anche i gruppi) nell'albero, seleziona il gruppo giusto e premi **Sposta nel gruppo
+selezionato**, oppure fai clic destro su un gruppo e scegli **Sposta qui gli elementi segnati**.
+
 Il confronto si apre in una scheda: i criteri che differiscono nell'albero delle loro categorie, con
 interruttori per quelli solo nel primo catalogo, solo nel secondo e i diversi, e il criterio selezionato
 com'è in entrambi i cataloghi, fianco a fianco. **Salva il rapporto** scrive il rapporto come file

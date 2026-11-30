@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use crate::apply;
 use crate::catalog::Catalog;
 use crate::diff::Diff;
-use crate::i18n::CatalogTexts;
+use crate::i18n::{CatalogTexts, RuleText};
 use crate::profile::Profile;
-use crate::regfile::{Line, RegFile};
+use crate::regfile::{Line, RegFile, RuleNotes};
 use crate::scripts::{self, ScriptPlan};
 use crate::thispc;
 
@@ -187,20 +187,26 @@ pub fn scripts(
     Ok(Scripts { files, done })
 }
 
-/// The title and the description of a rule of the catalog in a language (`None` for English), for
-/// the comments of a registry file.
-pub fn describe(
-    catalog: &Catalog,
-    texts: Option<&CatalogTexts>,
-    id: &str,
-) -> Option<(String, String)> {
+/// The texts of a rule of the catalog in a language (`None` for English), for the comments of a
+/// registry file: the title, the description and the labelled fields.
+pub fn describe(catalog: &Catalog, texts: Option<&CatalogTexts>, id: &str) -> Option<RuleNotes> {
     let rule = catalog.rule(id)?;
-    Some(match texts {
-        Some(t) => (
-            t.rule_title(rule).to_owned(),
-            t.rule_summary(rule).to_owned(),
-        ),
-        None => (rule.title.clone(), rule.summary.clone()),
+    let own = texts.and_then(|t| t.rules.get(&rule.id));
+    let text = |english: &str, field: Option<&String>| field.map_or(english, |s| s).to_owned();
+    let pick = |f: fn(&RuleText) -> Option<&String>| own.and_then(f);
+    Some(RuleNotes {
+        title: text(&rule.title, pick(|t| t.title.as_ref())),
+        summary: text(&rule.summary, pick(|t| t.summary.as_ref())),
+        effect: text(&rule.effect, pick(|t| t.effect.as_ref())),
+        risk: text(&rule.risk, pick(|t| t.risk.as_ref())),
+        note: text(&rule.note, pick(|t| t.note.as_ref())),
+        versions: text(&rule.versions, pick(|t| t.versions.as_ref())),
+        rollback: text(&rule.rollback, pick(|t| t.rollback.as_ref())),
+        verify: text(&rule.verify, pick(|t| t.verify.as_ref())),
+        tags: own
+            .and_then(|t| t.tags.clone())
+            .unwrap_or_else(|| rule.tags.clone()),
+        level: Some(rule.level),
     })
 }
 

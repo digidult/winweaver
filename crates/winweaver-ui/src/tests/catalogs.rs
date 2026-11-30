@@ -680,3 +680,95 @@ fn the_search_finds_registry_keys_choices_and_policies_of_the_editor() {
     assert!(!index.matches("admx.custom-1.alpha", &words("beta")));
     let _ = std::fs::remove_dir_all(app.app.full.imports_dir.parent().unwrap());
 }
+
+/// Registry files come into the selected group of the editor, flat, with what is left out in
+/// the status bar and the file; marked policies move into another group; the registry file of a
+/// tab goes into a catalog open in an editor.
+#[test]
+fn registry_files_come_into_the_editor_and_marked_policies_move() {
+    use winweaver_core::regfile::RegFile;
+    let dir = std::env::temp_dir().join(format!("winweaver-regcat-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let catalog = Catalog::embedded().unwrap();
+    let settings = Settings {
+        extra: Extra {
+            loaded_imports: Some(Vec::new()),
+            ..Extra::default()
+        },
+        ..Settings::default()
+    };
+    let mut app = Window::new(WinWeaver::new(catalog, Vec::new()), settings);
+    app.app.full.imports_dir = dir.join("imports");
+    app.apply(vec![Act::Catalog(CatalogAct::New)]);
+    let editor = app.shell.active;
+    let header = "Windows Registry Editor Version 5.00\r\n";
+    let first = dir.join("first.reg");
+    let text = "; Turn off the tips\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Tips]\r\n\"Off\"=dword:00000001\r\nnot a line\r\n";
+    std::fs::write(&first, format!("{header}{text}")).unwrap();
+    let second = dir.join("second.reg");
+    let text = "[HKEY_CURRENT_USER\\Software\\Mine]\r\n\"Text\"=\"hello\"\r\n";
+    std::fs::write(&second, format!("{header}{text}")).unwrap();
+    let missing = dir.join("missing.reg");
+    app.apply(vec![Act::Catalog(CatalogAct::ImportReg(Some(vec![
+        first, second, missing,
+    ])))]);
+    assert!(
+        app.shell
+            .status
+            .contains("1 policies imported from first.reg"),
+        "{}",
+        app.shell.status
+    );
+    let Some(Doc::CatalogEdit(d)) = app.shell.docs.get_mut(editor) else {
+        panic!("the editor");
+    };
+    assert!(d.dirty);
+    assert!(d.error.is_some(), "the missing file is named");
+    assert_eq!(d.file.rules.len(), 2);
+    assert_eq!(d.file.groups.len(), 1, "flat");
+    assert_eq!(d.file.skipped.len(), 1, "the line not read");
+    let top = d.file.groups[0].id.clone();
+    // Marked, the policies move into a new group.
+    d.group = Some(top.clone());
+    d.new_name = "Inner".to_owned();
+    d.new_group();
+    let inner = d.group.clone().unwrap();
+    for id in ["admx.custom-1.turn-off-the-tips", "admx.custom-1.text"] {
+        d.toggle_mark(TreeKey::Rule(id.to_owned()));
+    }
+    assert_eq!(d.marks.len(), 2);
+    let changes = d.changes;
+    d.move_marked(&inner);
+    assert!(d.error.is_none(), "{:?}", d.error);
+    assert!(d.marks.is_empty());
+    assert!(d.changes > changes);
+    assert!(d.file.rules.iter().all(|r| r.group == inner));
+    // A group never goes into itself.
+    d.toggle_mark(TreeKey::Group(inner.clone()));
+    d.move_marked(&inner);
+    assert!(d.error.is_some());
+    d.marks.clear();
+    // The registry file of a tab, unsaved, into the catalog of the editor.
+    let reg = RegFile::parse(&format!(
+        "{header}; Hide the news\r\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\News]\r\n\"Hide\"=dword:00000001\r\n"
+    ))
+    .unwrap();
+    let doc = regfileview::RegFileDoc::new(reg, dir.join("news.reg"));
+    app.shell.open_tab(Doc::RegFile(Box::new(doc)));
+    let tab = app.shell.active;
+    app.apply(vec![Act::RegFile(RegFileAct::ToCatalog(Some(editor)))]);
+    assert_eq!(app.shell.active, tab, "the registry file stays in front");
+    let Some(Doc::CatalogEdit(d)) = app.shell.docs.get(editor) else {
+        panic!("the editor");
+    };
+    assert!(
+        d.file
+            .rules
+            .iter()
+            .any(|r| r.id == "admx.custom-1.hide-the-news"),
+        "{}",
+        app.shell.status
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

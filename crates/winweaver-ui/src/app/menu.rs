@@ -243,6 +243,7 @@ impl WinWeaver {
             Menu::Pol => pol_menu(ui, acts),
             Menu::CopyTo => copy_to_menu(shell, ui, acts),
             Menu::ToRegFile => to_reg_menu(shell, ui, acts),
+            Menu::ToCatalog => to_catalog_menu(shell, ui, acts),
             Menu::PolRoot => pol_root_menu(shell, ui, acts),
         }
     }
@@ -421,6 +422,28 @@ fn copy_to_menu(shell: &Shell<WinWeaver>, ui: &mut egui::Ui, acts: &mut Vec<Act>
     ui.separator();
     if menu_entry(ui, icons::NEW, tr("A new catalog"), "", true) {
         acts.push(Act::Catalog(CatalogAct::CopyTo(None)));
+    }
+}
+
+#[cfg(feature = "full")]
+/// Where the policies of the registry file in front go: a catalog open in an editor, or a new
+/// catalog.
+fn to_catalog_menu(shell: &Shell<WinWeaver>, ui: &mut egui::Ui, acts: &mut Vec<Act>) {
+    let mut editors = 0;
+    for (i, doc) in shell.docs.iter().enumerate() {
+        if let Doc::CatalogEdit(e) = doc {
+            editors += 1;
+            if menu_entry(ui, icons::EDIT, &e.file.name, "", true) {
+                acts.push(Act::RegFile(RegFileAct::ToCatalog(Some(i))));
+            }
+        }
+    }
+    if editors == 0 {
+        ui.weak(tr("No catalog is open in an editor."));
+    }
+    ui.separator();
+    if menu_entry(ui, icons::NEW, tr("A new catalog"), "", true) {
+        acts.push(Act::RegFile(RegFileAct::ToCatalog(None)));
     }
 }
 

@@ -241,6 +241,17 @@ alanı bir ilkeye, bir gruba ya da tüm kataloğa tüm katalogda yeni bir kimlik
 dosyasını ve eskisine göre adlandırılmış her kimliği yeniden adlandırır (`admx.custom-1.mute`,
 `admx.office.mute` olur) ve kaydederken açık profiller ile yer imleri de izler.
 
+Düzenleyicinin çubuğundaki **Kayıt dosyalarını içe aktar**, `.reg` dosyalarını kataloğa getirir; bir kayıt
+dosyası sekmesinin çubuğundaki **Bir kataloğa** da aynısını o sekmedeki dosya için yapar. Bir dosyadaki her
+ilke, seçili grubun bir ilkesi olur. Onu bir anahtarın ya da değerin hemen üstündeki yorum satırları anlatır:
+ilk satır başlık, sonraki satırlar açıklama olur (boş bir `;` satırı yeni paragraf başlatır), `; Risk: ...`,
+`; Note: ...` ya da `; Level: recommended` gibi bir satır da o alanı doldurur. Üstünde yorum olmayan bir
+anahtar kendi başına bir ilke olur. Programın bir profilden kaydettiği kayıt dosyası, kurallarının bütün
+metinleriyle geri gelir. Kataloğun tutamadığı şeyler (bir anahtarın silinmesi, nadir türde bir değer) dışarıda
+bırakılır ve günlükte belirtilir. İlkeleri sonradan düzenlemek için ağaçta onları (grupları da) işaretleyin,
+ait oldukları grubu seçin ve **Seçili gruba taşı** düğmesine basın ya da bir gruba sağ tıklayıp **İşaretlileri
+buraya taşı** seçeneğini seçin.
+
 Karşılaştırma bir sekmede açılır: farklı ilkeler kategorilerinin ağacında, yalnızca ilk katalogda,
 yalnızca ikincisinde olanlar ve farklı olanlar için anahtarlarla; seçili ilke her iki katalogdaki haliyle
 yan yana. **Raporu kaydet** raporu Markdown dosyası olarak yazar, **Sayfa olarak** sayfa olarak gösterir.

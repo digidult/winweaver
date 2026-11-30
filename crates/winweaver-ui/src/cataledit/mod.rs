@@ -5,7 +5,9 @@
 //! translations; a group its texts, its place and its translations; the file its name. A change of
 //! a form reaches the file with Apply, which checks the whole file with the checks of the built-in
 //! catalog (`CatalogFile::put_rule_with_texts`, `CatalogFile::put_group`), and the disk with Save;
-//! a loaded import is read again after it is saved.
+//! a loaded import is read again after it is saved. Registry files come in as policies of the
+//! selected group (`CatalogFile::import_reg`), and the check boxes of the tree mark policies and
+//! groups to move into another group (`CatalogFile::move_into`).
 
 mod action;
 mod group;
@@ -18,14 +20,15 @@ use std::path::PathBuf;
 
 use eframe::egui;
 use indexmap::IndexMap;
-use winweaver_core::admx::CatalogFile;
+use winweaver_core::admx::{CatalogFile, RegImport};
 use winweaver_core::catalog::search::SearchIndex;
 use winweaver_core::catalog::{Group, ROOT_POLICIES, Rule};
 use winweaver_core::i18n::{GroupText, RuleText};
+use winweaver_core::regfile::RegFile;
 
 use crate::catalogview;
 use crate::i18n::{tr, trf};
-use crate::{Act, TreeKey, style, tree, widgets};
+use crate::{Act, CatalogAct, TreeKey, icons, style, tree, widgets};
 
 pub use action::ActionRow;
 pub use param::ParamRow;
@@ -93,6 +96,8 @@ pub struct EditorDoc {
     pub search: crate::Search,
     pub changes: u64,
     index: Option<((String, u64, usize), SearchIndex)>,
+    /// The policies and groups marked in the tree, to move together.
+    pub marks: HashSet<TreeKey>,
 }
 
 /// The languages a translation can be written in: the ones of the interface but English, and the
@@ -224,6 +229,7 @@ impl EditorDoc {
             search: crate::Search::default(),
             changes: 0,
             index: None,
+            marks: HashSet::new(),
         }
     }
 
@@ -489,6 +495,85 @@ impl EditorDoc {
         }
     }
 
+    /// The row the selection is: the policy of the form, or the group of its form.
+    fn selected_key(&self) -> Option<TreeKey> {
+        match (&self.form, &self.group_form) {
+            (Some(f), _) => Some(TreeKey::Rule(f.id.clone())),
+            (None, Some(g)) => Some(TreeKey::Group(g.group.id.clone())),
+            _ => None,
+        }
+    }
+
+    /// The selected group (the group of the selected policy too), or the first one of the file:
+    /// where an import goes.
+    pub fn target_group(&self) -> Option<String> {
+        self.group
+            .clone()
+            .filter(|g| self.file.groups.iter().any(|x| x.id == *g))
+            .or_else(|| self.file.groups.first().map(|g| g.id.clone()))
+    }
+
+    /// Imports a registry file named `source` into the selected group, or the first one of the
+    /// file; the form of the selection is read again from the file.
+    pub fn import_reg(&mut self, reg: &RegFile, source: &str) -> Result<RegImport, String> {
+        let Some(into) = self.target_group() else {
+            return Err(tr("The catalog has no group").to_owned());
+        };
+        let done = self.file.import_reg(reg, source, &into)?;
+        self.dirty = true;
+        self.changes += 1;
+        self.error = None;
+        self.expanded.insert(into);
+        if let Some(key) = self.selected_key() {
+            self.select(&key);
+        }
+        Ok(done)
+    }
+
+    /// Marks a policy or a group of the tree, or takes its mark off.
+    pub fn toggle_mark(&mut self, key: TreeKey) {
+        if !self.marks.remove(&key) {
+            self.marks.insert(key);
+        }
+    }
+
+    /// Moves the marked policies and groups into a group of the file (or right under a root of
+    /// the tree); the marks go and the form of the selection is read again from the file.
+    pub fn move_marked(&mut self, into: &str) {
+        let mut rules = Vec::new();
+        let mut groups = Vec::new();
+        for key in &self.marks {
+            match key {
+                TreeKey::Rule(id) => rules.push(id.clone()),
+                TreeKey::Group(id) => groups.push(id.clone()),
+            }
+        }
+        rules.sort();
+        groups.sort();
+        match self.file.move_into(&rules, &groups, into) {
+            Ok(_) => {
+                self.marks.clear();
+                self.dirty = true;
+                self.changes += 1;
+                self.error = None;
+                self.expanded.insert(into.to_owned());
+                if let Some(key) = self.selected_key() {
+                    self.select(&key);
+                }
+            }
+            Err(e) => self.error = Some(e),
+        }
+    }
+
+    /// Drops the marks of the policies and groups that left the file.
+    fn drop_stale_marks(&mut self) {
+        let file = &self.file;
+        self.marks.retain(|key| match key {
+            TreeKey::Rule(id) => file.rules.iter().any(|r| r.id == *id),
+            TreeKey::Group(id) => file.groups.iter().any(|g| g.id == *id),
+        });
+    }
+
     /// Removes a policy with its Disabled rule.
     pub fn remove(&mut self, id: &str) {
         match self.file.remove_rule(id) {
@@ -505,6 +590,7 @@ impl EditorDoc {
 /// The tab: the tree on the left, the form on the right.
 pub fn editor_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) {
     let p = style::palette(ui);
+    doc.drop_stale_marks();
     let filter = doc.filter();
     widgets::side_panel(ui, "catalog-editor-tree", 360.0, |ui| {
         let mut out = Vec::new();
@@ -513,6 +599,7 @@ pub fn editor_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) 
             filter: filter.as_ref(),
             counts: false,
             mute_off: true,
+            marks: Some(&doc.marks),
         };
         if filter.as_ref().is_some_and(|f| f.rules.is_empty()) {
             ui.weak(tr("Nothing matches the search."));
@@ -539,16 +626,41 @@ pub fn editor_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) 
             _ => None,
         };
         let selected = selected_key.and_then(|k| out.iter().position(|r| r.key == k));
-        let shown = tree::show(
+        let mut chosen: Option<RowChoice> = None;
+        let marks = &doc.marks;
+        let mut menu = |ui: &mut egui::Ui, key: &TreeKey| {
+            let label = if marks.contains(key) {
+                tr("Unmark")
+            } else {
+                tr("Mark")
+            };
+            if ww::shell::menu_entry(ui, icons::CHECK, label, "", true) {
+                chosen = Some(RowChoice::Mark(key.clone()));
+            }
+            if let TreeKey::Group(g) = key {
+                let entry = tr("Move the marked here");
+                if ww::shell::menu_entry(ui, icons::GO_TO, entry, "", !marks.is_empty()) {
+                    chosen = Some(RowChoice::MoveHere(g.clone()));
+                }
+            }
+        };
+        let shown = tree::show_with_menu(
             ui,
             egui::Id::new(("catalog-editor", doc.path.display().to_string())),
             &out,
             selected,
             tree::Scroll::None,
+            &mut menu,
         );
+        match chosen {
+            Some(RowChoice::Mark(key)) => doc.toggle_mark(key),
+            Some(RowChoice::MoveHere(g)) => doc.move_marked(&g),
+            None => {}
+        }
         for event in shown.events {
             match event {
                 tree::Event::Select(key) => doc.select(&key),
+                tree::Event::Toggle(key) => doc.toggle_mark(key),
                 tree::Event::Expand(TreeKey::Group(g), open) => {
                     if open {
                         doc.expanded.insert(g);
@@ -573,6 +685,12 @@ pub fn editor_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) 
         });
 }
 
+/// What the context menu of a row of the editor tree chose.
+enum RowChoice {
+    Mark(TreeKey),
+    MoveHere(String),
+}
+
 fn form_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) {
     ui.horizontal_wrapped(|ui| {
         let width = (ui.available_width() * 0.5).clamp(280.0, 560.0);
@@ -587,7 +705,37 @@ fn form_view(ui: &mut egui::Ui, doc: &mut EditorDoc, acts: &mut Vec<Act>) {
         if ui.button(tr("New group")).clicked() {
             doc.new_group();
         }
+        if ui
+            .button(tr("Import registry files"))
+            .on_hover_text(tr(
+                "Every policy of the files goes into the selected group, described by the comments above its keys and values",
+            ))
+            .clicked()
+        {
+            acts.push(Act::Catalog(CatalogAct::ImportReg(None)));
+        }
     });
+    if !doc.marks.is_empty() {
+        let n = doc.marks.len();
+        ui.horizontal_wrapped(|ui| {
+            ui.label(trf("{n} marked", &[("n", &n)]));
+            let target = doc.group.clone();
+            let button = ui
+                .add_enabled(
+                    target.is_some(),
+                    egui::Button::new(tr("Move into the selected group")),
+                )
+                .on_hover_text(tr(
+                    "Moves the marked policies and groups into the selected group, or into the group of the selected policy",
+                ));
+            if let Some(target) = target.filter(|_| button.clicked()) {
+                doc.move_marked(&target);
+            }
+            if ui.button(tr("Clear the marks")).clicked() {
+                doc.marks.clear();
+            }
+        });
+    }
     ui.add_space(8.0);
     if let Some(e) = &doc.error {
         ui.colored_label(style::palette(ui).warn, e);

@@ -160,6 +160,12 @@ lists the planned changes.
   catalog file with every feature of the built-in catalog, the answer file included, renames the ids of
   a policy, a group or the whole file across the catalog and the open profiles, and New catalog makes an
   empty import.
+- Registry files into a catalog: Import registry files of the editor, or To a catalog of a registry file
+  tab, turns every policy of `.reg` files into a policy of registry actions in one group of the catalog,
+  flat, with the texts of its comments (`02-documents.md` section 12): a file of the program by its
+  `; Rule <id>` blocks, a file of a person by its comment blocks above keys and values and by its keys
+  without one; what a catalog cannot hold is left out with its reason (`CatalogFile::import_reg`).
+  Marked policies and groups of the editor move into another group by hand (`CatalogFile::move_into`).
 - Templates in UTF-8 or UTF-16 with its mark (the templates of vendors such as Chrome, Edge, Brave and
   Office); a second copy of a policy in one import is left out and listed as skipped, and policies of two
   namespaces with one prefix and one name are told apart by the namespace.
@@ -280,11 +286,14 @@ passwords when the master password is given, and makes a users file of its accou
   (`02-documents.md` section 12); its keys open in the registry tab, and the rules that write them are
   named.
 - This PC saves the apply and the return of a selection as registry files, with comments naming the rule
-  before its steps, with its title and its description from the catalog (in the language of the
-  interface; English from the command line), and the steps a registry file cannot hold as comments.
+  before its steps, with its title, its description and its other texts from the catalog (in the
+  language of the interface; English from the command line), and the steps a registry file cannot hold
+  as comments.
 - To .reg in the command bar of a profile copies the selected option, or the options of the selected
   group that are on, into a registry file open in a tab or into a new one, with the same comments
   (`01-ui.md` section 16).
+- A registry file goes into a catalog: its policies with their comments become policies of a catalog
+  open in its editor or of a new one (section 6).
 
 ## 15. Files, folders and the command line
 

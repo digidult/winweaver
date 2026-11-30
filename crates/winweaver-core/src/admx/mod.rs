@@ -10,7 +10,8 @@
 //!
 //! The folder: `xml` (a small tree of XML elements), `templates` (the model of the templates and
 //! their reading from ADMX and ADML), `rules` (the conversion into rules), `file` (the catalog
-//! file), `compare`, `archive` (zip archives of templates) and `merge` (into the catalog).
+//! file), `compare`, `archive` (zip archives of templates), `merge` (into the catalog) and
+//! `regimport` (registry files into a catalog file).
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -24,6 +25,7 @@ mod archive;
 mod compare;
 mod file;
 mod merge;
+mod regimport;
 mod rules;
 mod templates;
 #[cfg(test)]
@@ -34,6 +36,7 @@ pub use archive::{ARCHIVE_EXTENSION, Archive, read_archive, read_archive_bytes};
 pub use compare::{Comparison, PolicyDifference, compare};
 pub use file::{CatalogFile, CopyWhat, LangTexts};
 pub use merge::{merge, merge_texts};
+pub use regimport::RegImport;
 pub use rules::to_catalog_file;
 pub use templates::{Templates, Texts, Val, read_file, read_folder};
 

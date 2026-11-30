@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} valores de {rules} opciones en un archivo de registro nuevo",
   "No account in the profile: Windows Setup asks for a local account during the installation": "No hay cuentas en el perfil: el programa de instalación de Windows pide una cuenta local durante la instalación",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Cuando el programa de instalación de Windows pide la cuenta, la regla {id} debería estar activada, para que pida una cuenta local y no una cuenta Microsoft",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Sin cuentas: el programa de instalación de Windows pide una cuenta local durante la instalación. Las reglas oobe.hide-online-account e install.bypass-nro evitan que pida una cuenta Microsoft."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Sin cuentas: el programa de instalación de Windows pide una cuenta local durante la instalación. Las reglas oobe.hide-online-account e install.bypass-nro evitan que pida una cuenta Microsoft.",
+  "Unmark": "Desmarcar",
+  "Mark": "Marcar",
+  "Move the marked here": "Mover aquí lo marcado",
+  "Import registry files": "Importar archivos de registro",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Cada directiva de los archivos va al grupo seleccionado, descrita por los comentarios que hay encima de sus claves y valores",
+  "{n} marked": "{n} marcados",
+  "Move into the selected group": "Mover al grupo seleccionado",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Mueve las directivas y los grupos marcados al grupo seleccionado o al grupo de la directiva seleccionada",
+  "Clear the marks": "Quitar todas las marcas",
+  "The catalog has no group": "El catálogo no tiene ningún grupo",
+  "Import registry files into the catalog": "Importar archivos de registro al catálogo",
+  "{n} policies imported from {file}": "{n} directivas importadas de {file}",
+  "{file} was not imported": "{file} no se importó",
+  "To a catalog": "A un catálogo"
 }

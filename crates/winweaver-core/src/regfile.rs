@@ -10,7 +10,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::apply::{self, Op, Plan};
-use crate::catalog::{RegKind, values};
+use crate::catalog::{Level, RegKind, values};
 use crate::jsonfile;
 use crate::registry::{self, Data, Registry};
 
@@ -396,7 +396,7 @@ impl RegFile {
     pub fn from_plan_described(plan: &Plan, title: &str, describe: &Describe<'_>) -> Self {
         let mut file = Self::default();
         file.note(title);
-        file.note(&format!("Made by WinWeaver {}", crate::BUILD));
+        file.note(&format!("{MADE_BY} {}", crate::BUILD));
         file.add_plan(plan, describe);
         file.lines.push(Line::Blank);
         file
@@ -428,8 +428,8 @@ impl RegFile {
                 rule = step.rule.clone();
                 file.lines.push(Line::Blank);
                 file.note(&format!("Rule {rule}"));
-                if let Some((title, summary)) = describe(&rule) {
-                    file.describe(&title, &summary);
+                if let Some(notes) = describe(&rule) {
+                    file.describe(&notes);
                 }
                 key = None;
             }
@@ -463,7 +463,7 @@ impl RegFile {
                     // Without `additive` the other values of the key go first.
                     let clear = registry::normalize(path).filter(|_| !additive);
                     if let Some(full) = clear {
-                        file.note("The list replaces the values of its key: the key is made anew");
+                        file.note(&format!("{LIST_REPLACES}: the key is made anew"));
                         file.lines.push(Line::Key {
                             path: full,
                             delete: true,
@@ -483,18 +483,18 @@ impl RegFile {
                     }
                 }
                 Op::Run { file: exe, args } => {
-                    file.note(&format!("Not in a registry file: {exe} {}", args.join(" ")));
+                    file.note(&format!("{NOT_IN_FILE} {exe} {}", args.join(" ")));
                     key = None;
                 }
                 Op::RemoveCapability { pattern } => {
                     file.note(&format!(
-                        "Not in a registry file: removing the capabilities {pattern}"
+                        "{NOT_IN_FILE} removing the capabilities {pattern}"
                     ));
                     key = None;
                 }
                 Op::RemoveApps { names } => {
                     file.note(&format!(
-                        "Not in a registry file: removing the apps {}",
+                        "{NOT_IN_FILE} removing the apps {}",
                         names.join(", ")
                     ));
                     key = None;
@@ -509,28 +509,45 @@ impl RegFile {
                     key = None;
                 }
                 other => {
-                    file.note(&format!("Not in a registry file: {}", other.describe()));
+                    file.note(&format!("{NOT_IN_FILE} {}", other.describe()));
                     key = None;
                 }
             }
         }
         if !plan.skipped.is_empty() {
             file.lines.push(Line::Blank);
-            file.note("Left to the stand-alone scripts:");
+            file.note(LEFT_TO_SCRIPTS);
             for (rule, why) in &plan.skipped {
                 file.note(&format!("  {rule}: {why}"));
             }
         }
     }
 
-    /// The title and the description of a rule as comments: the title on a line, the description
-    /// in lines of at most 100 characters, a paragraph after another.
-    fn describe(&mut self, title: &str, summary: &str) {
-        if !title.trim().is_empty() {
-            self.note(title.trim());
+    /// The texts of a rule as comments (`RuleNotes`): the title on a line, the description in
+    /// lines of at most 100 characters with an empty comment line between two paragraphs, then
+    /// every labelled field that is not empty, wrapped the same way.
+    fn describe(&mut self, notes: &RuleNotes) {
+        if !notes.title.trim().is_empty() {
+            self.note(notes.title.trim());
         }
-        for paragraph in summary.lines().map(str::trim).filter(|p| !p.is_empty()) {
+        self.paragraphs("", &notes.summary);
+        for (label, text) in notes.fields() {
+            self.paragraphs(label, &text);
+        }
+    }
+
+    /// A text as comment lines of at most 100 characters, an empty comment line between two of
+    /// its paragraphs; the first line starts with `<label>: ` when a label is given.
+    fn paragraphs(&mut self, label: &str, text: &str) {
+        let mut first = true;
+        for paragraph in text.lines().map(str::trim).filter(|p| !p.is_empty()) {
             let mut line = String::new();
+            if first && !label.is_empty() {
+                line = format!("{label}:");
+            } else if !first {
+                self.lines.push(Line::Comment(";".to_owned()));
+            }
+            first = false;
             for word in paragraph.split_whitespace() {
                 if !line.is_empty() && line.chars().count() + 1 + word.chars().count() > 100 {
                     self.note(&line);
@@ -561,7 +578,7 @@ impl RegFile {
     /// path that is not one of the registry.
     fn open(&mut self, key: &mut Option<String>, path: &str) -> bool {
         let Some(path) = registry::normalize(path) else {
-            self.note(&format!("Not a key of the registry: {path}"));
+            self.note(&format!("{NOT_A_KEY} {path}"));
             return false;
         };
         if key.as_deref() != Some(path.as_str()) {
@@ -575,11 +592,171 @@ impl RegFile {
     }
 }
 
-/// How to bring the default user profile into a registry file of a plan.
-/// The title and the description of a rule by its id, for the comments of a registry file.
-pub type Describe<'a> = dyn Fn(&str) -> Option<(String, String)> + 'a;
+/// The texts of a rule by its id, for the comments of a registry file.
+pub type Describe<'a> = dyn Fn(&str) -> Option<RuleNotes> + 'a;
 
-const DEFAULT_USER: [&str; 3] = [
+/// The labels of the fields of a rule in the comments of a registry file, as the export writes
+/// them; the import matches them without case.
+pub const LABELS: [&str; 8] = [
+    "Effect", "Risk", "Note", "Versions", "Rollback", "Verify", "Tags", "Level",
+];
+
+/// The texts of a rule in the comments of a registry file, the one convention of the export and
+/// the import (`docs/spec/02-documents.md`): `; Rule <id>` (optional), the first line without a
+/// label is the title, the lines after it the summary; `; <Label>: text` starts a field that the
+/// next lines go on with; consecutive lines join with a space and an empty comment line (`;`)
+/// parts two paragraphs.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RuleNotes {
+    pub title: String,
+    pub summary: String,
+    pub effect: String,
+    pub risk: String,
+    pub note: String,
+    pub versions: String,
+    pub rollback: String,
+    pub verify: String,
+    pub tags: Vec<String>,
+    /// The level, written only when it is not optional.
+    pub level: Option<Level>,
+}
+
+impl RuleNotes {
+    /// The labelled fields that are not empty, in the order of `LABELS`.
+    pub fn fields(&self) -> Vec<(&'static str, String)> {
+        let level = self.level.filter(|l| *l != Level::Optional).map(level_word);
+        let texts = [
+            self.effect.clone(),
+            self.risk.clone(),
+            self.note.clone(),
+            self.versions.clone(),
+            self.rollback.clone(),
+            self.verify.clone(),
+            self.tags.join(", "),
+            level.unwrap_or_default().to_owned(),
+        ];
+        LABELS
+            .iter()
+            .zip(texts)
+            .filter(|(_, t)| !t.trim().is_empty())
+            .map(|(l, t)| (*l, t))
+            .collect()
+    }
+
+    /// The id of `; Rule <id>` and the texts of the comment lines of a block (each with its `;`).
+    pub fn parse<'a>(comments: impl IntoIterator<Item = &'a str>) -> (Option<String>, Self) {
+        let mut notes = Self::default();
+        let mut id = None;
+        // The field the lines go on with (`None` for the title and the summary), and whether an
+        // empty line parted a paragraph.
+        let mut field: Option<usize> = None;
+        let mut paragraph = false;
+        let mut first = true;
+        for raw in comments {
+            let text = raw.trim().trim_start_matches(';').trim();
+            if text.is_empty() {
+                paragraph = true;
+                continue;
+            }
+            if first
+                && let Some(rest) = text.strip_prefix("Rule ")
+                && !rest.trim().is_empty()
+                && !rest.trim().contains(char::is_whitespace)
+            {
+                id = Some(rest.trim().to_owned());
+                first = false;
+                continue;
+            }
+            first = false;
+            let labelled = text.split_once(':').and_then(|(label, rest)| {
+                let i = LABELS
+                    .iter()
+                    .position(|l| l.eq_ignore_ascii_case(label.trim()))?;
+                Some((i, rest.trim()))
+            });
+            let (target, text) = match labelled {
+                Some((i, rest)) => {
+                    field = Some(i);
+                    paragraph = false;
+                    (Some(i), rest)
+                }
+                None => (field, text),
+            };
+            let slot = match target {
+                None if notes.title.is_empty() && notes.summary.is_empty() => {
+                    notes.title = text.to_owned();
+                    paragraph = false;
+                    continue;
+                }
+                None => &mut notes.summary,
+                Some(0) => &mut notes.effect,
+                Some(1) => &mut notes.risk,
+                Some(2) => &mut notes.note,
+                Some(3) => &mut notes.versions,
+                Some(4) => &mut notes.rollback,
+                Some(5) => &mut notes.verify,
+                Some(6) => {
+                    let words = text.split(',').map(str::trim).filter(|w| !w.is_empty());
+                    notes.tags.extend(words.map(str::to_owned));
+                    continue;
+                }
+                Some(_) => {
+                    match level_of(text) {
+                        Some(level) => notes.level = Some(level),
+                        None if !text.is_empty() => join(&mut notes.note, "Level: ", text, true),
+                        None => {}
+                    }
+                    continue;
+                }
+            };
+            join(slot, "", text, paragraph);
+            paragraph = false;
+        }
+        (id, notes)
+    }
+}
+
+/// Adds a line to a text: after a space, or after a line break for a new paragraph.
+fn join(text: &mut String, prefix: &str, line: &str, paragraph: bool) {
+    if line.is_empty() {
+        return;
+    }
+    if !text.is_empty() {
+        text.push(if paragraph { '\n' } else { ' ' });
+    }
+    text.push_str(prefix);
+    text.push_str(line);
+}
+
+fn level_word(level: Level) -> &'static str {
+    match level {
+        Level::Optional => "optional",
+        Level::Baseline => "baseline",
+        Level::Recommended => "recommended",
+        Level::Risky => "risky",
+    }
+}
+
+fn level_of(text: &str) -> Option<Level> {
+    [
+        Level::Optional,
+        Level::Baseline,
+        Level::Recommended,
+        Level::Risky,
+    ]
+    .into_iter()
+    .find(|l| level_word(*l).eq_ignore_ascii_case(text.trim()))
+}
+
+/// The comments the export writes for itself, which the import does not copy into a rule.
+pub(crate) const MADE_BY: &str = "Made by WinWeaver";
+pub(crate) const NOT_IN_FILE: &str = "Not in a registry file:";
+pub(crate) const NOT_A_KEY: &str = "Not a key of the registry:";
+pub(crate) const LIST_REPLACES: &str = "The list replaces the values of its key";
+pub(crate) const LEFT_TO_SCRIPTS: &str = "Left to the stand-alone scripts:";
+
+/// How to bring the default user profile into a registry file of a plan.
+pub(crate) const DEFAULT_USER: [&str; 3] = [
     "The values of HKEY_USERS\\UnattendDefault go to the default user profile: load it first with",
     "  reg load HKU\\UnattendDefault C:\\Users\\Default\\NTUSER.DAT",
     "and unload it after the import with  reg unload HKU\\UnattendDefault",

@@ -236,6 +236,17 @@ setelah sebuah pertanyaan: impor katalog seperti itu hanya dari sumber yang Anda
 mengganti nama filenya dan setiap id yang dinamai menurut id lama (`admx.custom-1.mute` menjadi
 `admx.office.mute`), dan saat disimpan profil yang terbuka serta penanda ikut berubah.
 
+**Impor file registri** di bilah editor memasukkan file `.reg` ke katalog, dan **Ke katalog** di bilah tab
+file registri melakukan hal yang sama untuk file di tab itu. Setiap kebijakan dari sebuah file menjadi
+kebijakan di grup yang dipilih. Baris komentar tepat di atas kunci atau nilai menjelaskannya: baris pertama
+menjadi judul, baris berikutnya deskripsi (baris `;` kosong memulai paragraf baru), dan baris seperti
+`; Risk: ...`, `; Note: ...` atau `; Level: recommended` mengisi kolom tersebut. Kunci tanpa komentar di
+atasnya menjadi kebijakan tersendiri. File registri yang disimpan program dari sebuah profil kembali dengan
+semua teks aturannya. Apa yang tidak dapat dimuat katalog (penghapusan kunci, nilai bertipe langka) dilewati
+dan dicatat di log. Untuk merapikan kebijakan sesudahnya, centang kebijakan (dan juga grup) di pohon, pilih
+grup tujuannya lalu tekan **Pindahkan ke grup yang dipilih**, atau klik kanan sebuah grup dan pilih
+**Pindahkan yang ditandai ke sini**.
+
 Perbandingan terbuka di sebuah tab: kebijakan yang berbeda dalam pohon kategorinya, dengan sakelar untuk
 yang hanya ada di katalog pertama, hanya di katalog kedua dan yang berbeda, serta kebijakan terpilih apa
 adanya di kedua katalog, berdampingan. **Simpan laporan** menulis laporan sebagai berkas Markdown,

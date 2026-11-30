@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} значень із {rules} опцій у новому файлі реєстру",
   "No account in the profile: Windows Setup asks for a local account during the installation": "У профілі немає облікових записів: програма інсталяції Windows запитає локальний обліковий запис під час встановлення",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Коли програма інсталяції Windows запитує обліковий запис, правило {id} має бути ввімкнене, щоб вона запитала локальний обліковий запис, а не обліковий запис Microsoft",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Немає облікових записів: програма інсталяції Windows запитає локальний обліковий запис під час встановлення. Правила oobe.hide-online-account та install.bypass-nro не дають їй вимагати обліковий запис Microsoft."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Немає облікових записів: програма інсталяції Windows запитає локальний обліковий запис під час встановлення. Правила oobe.hide-online-account та install.bypass-nro не дають їй вимагати обліковий запис Microsoft.",
+  "Unmark": "Зняти позначку",
+  "Mark": "Позначити",
+  "Move the marked here": "Перемістити позначене сюди",
+  "Import registry files": "Імпортувати файли реєстру",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Кожна політика з файлів потрапляє до вибраної групи, а її опис береться з коментарів над її ключами та значеннями",
+  "{n} marked": "Позначено: {n}",
+  "Move into the selected group": "Перемістити до вибраної групи",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Переміщує позначені політики та групи до вибраної групи або до групи вибраної політики",
+  "Clear the marks": "Зняти всі позначки",
+  "The catalog has no group": "У каталозі немає жодної групи",
+  "Import registry files into the catalog": "Імпорт файлів реєстру до каталогу",
+  "{n} policies imported from {file}": "Імпортовано політик із {file}: {n}",
+  "{file} was not imported": "{file} не імпортовано",
+  "To a catalog": "До каталогу"
 }

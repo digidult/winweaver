@@ -33,8 +33,9 @@ keeps its settings and files in that folder. The guide opens at the first start 
   loaded stay in the profile under Unknown options and are left out of the build; Load catalogs finds and loads
   their imports. Compare sets two catalogs side by side; Edit opens a catalog in an editor, New catalog starts
   one of your own: its policies have every feature of the built-in ones (the answer file, scripts, every kind of
-  action), their translations and ids are edited there, and a catalog with code asks before its import. An
-  `.admx` or `.wwcatalog` file also opens as a tab without importing.
+  action), their translations and ids are edited there, and a catalog with code asks before its import. Registry
+  files come into a catalog with the texts of their comments, and marked policies and groups move between its
+  groups. An `.admx` or `.wwcatalog` file also opens as a tab without importing.
 - **Group Policy files** (`Registry.pol`): the files of this Windows or any `.pol` file in a tab, their entries
   edited, the root chosen for a file outside Group Policy, the entries of another `.pol` or `.reg` file added, the
   file saved as `.reg`. **Catalogs compared** in a tab, their report saved as Markdown; policies and groups copied

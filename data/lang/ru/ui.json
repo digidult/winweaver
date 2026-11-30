@@ -1124,5 +1124,19 @@
   "{n} values of {rules} options in a new registry file": "{n} значений из {rules} опций в новом файле реестра",
   "No account in the profile: Windows Setup asks for a local account during the installation": "В профиле нет учётных записей: программа установки Windows запросит локальную учётную запись при установке",
   "When Windows Setup asks for the account, the rule {id} should be on, so that it asks for a local account and not a Microsoft account": "Когда программа установки Windows запрашивает учётную запись, правило {id} должно быть включено, чтобы она запросила локальную учётную запись, а не аккаунт Microsoft",
-  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Нет учётных записей: программа установки Windows запросит локальную учётную запись при установке. Правила oobe.hide-online-account и install.bypass-nro не дают ей требовать аккаунт Microsoft."
+  "No account: Windows Setup asks for a local account during the installation. The rules oobe.hide-online-account and install.bypass-nro keep it from asking for a Microsoft account.": "Нет учётных записей: программа установки Windows запросит локальную учётную запись при установке. Правила oobe.hide-online-account и install.bypass-nro не дают ей требовать аккаунт Microsoft.",
+  "Unmark": "Снять отметку",
+  "Mark": "Отметить",
+  "Move the marked here": "Переместить отмеченное сюда",
+  "Import registry files": "Импортировать файлы реестра",
+  "Every policy of the files goes into the selected group, described by the comments above its keys and values": "Каждая политика из файлов попадает в выбранную группу, а её описание берётся из комментариев над её ключами и значениями",
+  "{n} marked": "Отмечено: {n}",
+  "Move into the selected group": "Переместить в выбранную группу",
+  "Moves the marked policies and groups into the selected group, or into the group of the selected policy": "Перемещает отмеченные политики и группы в выбранную группу или в группу выбранной политики",
+  "Clear the marks": "Снять все отметки",
+  "The catalog has no group": "В каталоге нет ни одной группы",
+  "Import registry files into the catalog": "Импорт файлов реестра в каталог",
+  "{n} policies imported from {file}": "Импортировано политик из {file}: {n}",
+  "{file} was not imported": "{file} не импортирован",
+  "To a catalog": "В каталог"
 }

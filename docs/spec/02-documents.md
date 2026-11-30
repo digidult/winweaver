@@ -111,7 +111,8 @@ keeps an optional comment of several lines by the key of an item: `rule:<id>`, `
 The rules and groups of one catalog of the user, an import of policy templates or a catalog made in the
 editor: `format` `winweaver-catalog`, `version` (2; a file of version 1 is still read), `kind` (`admx`),
 `id`, `name`, `windows` (the build the templates came from), `created`, `groups`, `rules`, `texts` and
-`skipped` (the policies the import left out, and why). Plain JSON. A rule of the file is a rule of the
+`skipped` (the policies the import of templates or the lines the import of a registry file left out,
+and why). Plain JSON. A rule of the file is a rule of the
 built-in catalog, with every field and every kind of action (`03-features.md` section 2). `texts` holds
 the translations by language code in the form of the translation files of the catalog: `groups` (the
 title and the summary of a group) and `rules` (every text of a rule, the titles of its parameters and of
@@ -285,6 +286,26 @@ portable and bound to no machine: its only secret is the master password of the 
   hive in the comments, a list that is not additive as `[-key]` before its values, a comment
   `; Rule <id>` before the steps of each rule, and the steps a registry file cannot hold (programs,
   capabilities, apps, the skipped ones) as comments.
+- The comments of a rule follow one convention, written by the export and read by the import into a
+  catalog, for the comments of a person too:
+  - `; Rule <id>` (optional) names the rule;
+  - the first comment line without a label is the title, the lines after it the description;
+  - a line `; <Label>: text` starts a field and the lines after it go on with it until the next label;
+    the labels are `Effect`, `Risk`, `Note`, `Versions`, `Rollback`, `Verify`, `Tags` (separated by
+    commas) and `Level` (`optional`, `baseline`, `recommended`, `risky`), read without case;
+  - consecutive lines join with a space, and an empty comment line (`;`) parts two paragraphs.
+  The export writes the title, the description and the fields that are not empty (the level when it is
+  not optional) in lines of at most 100 characters, an empty comment line between two paragraphs:
+
+  ```
+  ; Rule admx.office.tips
+  ; Turn off the tips
+  ; Windows shows no tips on the lock screen.
+  ; Risk: none
+  ; Level: recommended
+  [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
+  "DisableSoftLanding"=dword:00000001
+  ```
 
 ## 13. Theme
 
