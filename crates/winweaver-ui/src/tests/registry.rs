@@ -46,7 +46,8 @@ fn the_rights_of_a_key_change_after_a_question() {
 #[test]
 fn the_registry_tab_edits_asks_and_bookmarks() {
     use winweaver_core::registry::{Data, MemoryRegistry, Registry};
-    let dir = std::env::temp_dir().join(format!("winweaver-reg-{}", std::process::id()));
+    // A folder of its own: the test of a registry file runs beside it with another one.
+    let dir = std::env::temp_dir().join(format!("winweaver-regtab-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let catalog = Catalog::embedded().unwrap();
