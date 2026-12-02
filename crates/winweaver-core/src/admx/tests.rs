@@ -773,6 +773,13 @@ fn a_disabled_rule_off_never_undoes_its_policy_on() {
     let plan = crate::apply::plan_apply(&catalog, &profile, &ids, "n");
     assert!(of(&plan, on).is_empty(), "{:?}", of(&plan, on));
     assert!(!of(&plan, off).is_empty());
+    // Its registry file deletes the list and writes no value, which is a change all the same:
+    // the export of the selection of the Disabled rules alone is made.
+    let selection = vec![on.to_owned(), off.to_owned()];
+    let made = crate::export::reg(&catalog, None, &profile, &selection, false, "off");
+    assert_eq!(made.changes, 1, "{:?}", made.file.lines);
+    assert!(made.file.lines.iter().any(|l| matches!(l,
+        crate::regfile::Line::Key { path, delete: true } if path.ends_with(key))));
 }
 
 #[test]

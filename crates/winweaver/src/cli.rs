@@ -565,15 +565,15 @@ fn export_files(args: &[String], reg: bool) -> Result<(), Stop> {
     if reg {
         let revert = kind == ScriptKind::Revert;
         let made = export::reg(&catalog, None, &profile, &ids, revert, &stem);
-        if made.values == 0 {
-            let text = "nothing for a registry file: the rules write no registry value";
+        if made.changes == 0 {
+            let text = "nothing for a registry file: the rules change nothing in the registry";
             return Err(failed(text));
         }
         let target = words.target(&dir, &made.name, regfile::EXTENSION);
         make_parent(&target)?;
         made.file.save(&target).map_err(failed)?;
-        let n = made.values;
-        println!("wrote {} ({n} values)", target.display());
+        let n = made.changes;
+        println!("wrote {} ({n} registry changes)", target.display());
         return Ok(());
     }
     let version = winweaver_core::BUILD;

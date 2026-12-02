@@ -434,7 +434,9 @@ change, read the section of the part it touches.
   looked up as the current user. This PC saves `Apply-<profile>.reg` and `Revert-<profile>.reg` through
   `RegFile::from_plan` (`Act::SaveRegFile`): the registry steps of `apply::plan_apply` or `plan_revert`, the
   default user profile at `HKEY_USERS\UnattendDefault` with the commands that load its hive in the
-  comments, a list that is not additive as `[-key]` before its values, a comment `; Rule <id>` before the
+  comments, a list that is not additive as `[-key]` before its values (a Disabled rule of a list, `[-key]`
+  and `[key]` alone, is a file too: `regfile::changes_in` counts the values and the keys deleted, and a
+  file is refused only without either), a comment `; Rule <id>` before the
   steps of each rule (the arrow of the comment shows the rule), and the steps a registry file cannot hold
   (programs, capabilities, apps, the skipped ones) as comments.
 
