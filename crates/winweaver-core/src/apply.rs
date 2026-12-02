@@ -19,6 +19,7 @@ use sha2::{Digest, Sha256};
 use crate::catalog::{Action, Catalog, RegKind, Rule, values};
 use crate::jsonfile;
 use crate::profile::Profile;
+use crate::registry;
 use crate::render;
 use crate::resolver;
 use crate::thispc;
@@ -613,6 +614,8 @@ pub fn plan_apply(catalog: &Catalog, profile: &Profile, rule_ids: &[String], non
         .collect();
     let applied = with_requirements(catalog, &on);
     let mut plan = Plan::new("apply", nonce);
+    // The steps that return a rule off to the defaults, by their place in the plan.
+    let mut reverts: HashSet<usize> = HashSet::new();
     for rule in catalog.rules() {
         let is_applied = applied.contains(&rule.id);
         if !is_applied && !selected.contains(&rule.id) {
@@ -644,10 +647,79 @@ pub fn plan_apply(catalog: &Catalog, profile: &Profile, rule_ids: &[String], non
                 }
             }
         } else {
+            let start = plan.steps.len();
             push_revert(&mut plan, rule);
+            reverts.extend(start..plan.steps.len());
         }
     }
+    // A rule off never undoes a rule on: the return of a Disabled policy (`<id>.off`) would
+    // delete the list its policy on has just written, so a return step that touches a key or a
+    // value a rule on writes is left out.
+    let written: Vec<Target> = plan
+        .steps
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| !reverts.contains(i))
+        .flat_map(|(_, s)| targets(&s.op))
+        .collect();
+    let mut i = 0;
+    plan.steps.retain(|s| {
+        let keep = !reverts.contains(&i)
+            || !targets(&s.op)
+                .iter()
+                .any(|t| written.iter().any(|w| overlaps(t, w)));
+        i += 1;
+        keep
+    });
     plan
+}
+
+/// A place in the registry a step writes: a key in lower case, and the name of a value in it
+/// (`None` for the whole key with everything under it).
+type Target = (String, Option<String>);
+
+/// The places in the registry a step writes, none for a step outside the registry.
+fn targets(op: &Op) -> Vec<Target> {
+    let key = |path: &str| {
+        registry::normalize(path)
+            .unwrap_or_else(|| path.trim_end_matches('\\').to_owned())
+            .to_ascii_lowercase()
+    };
+    let value = |path: &str, name: &str| (key(path), Some(name.to_ascii_lowercase()));
+    match op {
+        Op::SetValue { path, name, .. } | Op::DeleteValue { path, name } => {
+            vec![value(path, name)]
+        }
+        Op::SetList {
+            path,
+            names,
+            additive: true,
+            ..
+        } => names.iter().map(|n| value(path, n)).collect(),
+        Op::SetList { path, .. } | Op::DeleteKey { path } | Op::SetValueInSubkeys { path, .. } => {
+            vec![(key(path), None)]
+        }
+        Op::ServiceStart { name, .. } | Op::ServiceStartFrom { name, .. } => {
+            vec![value(&service_key(name), "Start")]
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Whether a step that writes `a` touches what a step that writes `b` writes: the same value, or
+/// a whole key and anything in it or under it.
+fn overlaps(a: &Target, b: &Target) -> bool {
+    let within = |inner: &str, outer: &str| {
+        inner == outer
+            || inner
+                .strip_prefix(outer)
+                .is_some_and(|rest| rest.starts_with('\\'))
+    };
+    match (&a.1, &b.1) {
+        (Some(x), Some(y)) => a.0 == b.0 && x == y,
+        (None, _) => within(&b.0, &a.0),
+        (Some(_), None) => within(&a.0, &b.0),
+    }
 }
 
 /// The plan that returns the selection to the Windows defaults.

@@ -439,8 +439,10 @@ change, read the section of the part it touches.
   (programs, capabilities, apps, the skipped ones) as comments.
 
 - Scripts and registry files (`winweaver_core::export`): one place makes them for the selection of a
-  profile, the whole profile (every rule; the ones off return to the defaults), a diff (its other
-  side, `export::diff_profile`) and the command line (`--script apply|revert|audit FILE`, `--reg
+  profile, the whole profile (every rule; the ones off return to the defaults, but never over a rule
+  on: `apply::plan_apply` leaves out a return step that touches a key or a value a rule on writes, so
+  the Disabled rule `<id>.off` of a list policy off never deletes the list its policy on writes), a
+  diff (its other side, `export::diff_profile`) and the command line (`--script apply|revert|audit FILE`, `--reg
   apply|revert FILE`, `--only IDS`, `--out FILE|FOLDER`, FILE a `.wwprofile` or a `.wwdiff`). A selection
   of only passes of the installation, the first sign-in or the sign-in screen has nothing for a PC
   (`export::applicable`): the block This PC of the detail panel is not drawn and its items of the
