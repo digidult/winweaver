@@ -724,6 +724,64 @@ fn a_policy_a_built_in_rule_writes_is_linked_to_it() {
     );
 }
 
+/// The whole profile applied with a list policy on and its Disabled rule off: the return of the
+/// Disabled rule to the defaults would delete the list just written, so it is left out; with
+/// both off the list returns to the defaults, and with the Disabled rule on the policy does not
+/// return over it.
+#[test]
+fn a_disabled_rule_off_never_undoes_its_policy_on() {
+    use crate::apply::Op;
+    let base = Catalog::embedded().unwrap();
+    let (catalog, _) = merge(&base, &[sample()]).unwrap();
+    let ids = crate::export::all_rules(&catalog);
+    let key = "Software\\Policies\\Test\\L";
+    let of = |plan: &crate::apply::Plan, rule: &str| -> Vec<Op> {
+        plan.steps
+            .iter()
+            .filter(|s| s.rule == rule)
+            .map(|s| s.op.clone())
+            .collect()
+    };
+    let on = "admx.sample.listed";
+    let off = "admx.sample.listed.off";
+    let mut profile = crate::profile::Profile::from_defaults("test", &catalog);
+    profile.set_on(on, true);
+    profile.set_on(off, false);
+    profile
+        .rules
+        .entry(on.to_owned())
+        .or_default()
+        .params
+        .insert("e1".to_owned(), Value::from(vec!["https://*.wps.com"]));
+    let plan = crate::apply::plan_apply(&catalog, &profile, &ids, "n");
+    assert!(matches!(&of(&plan, on)[..],
+        [Op::SetList { values, additive: false, .. }] if values == &["https://*.wps.com"]));
+    assert!(of(&plan, off).is_empty(), "{:?}", of(&plan, off));
+    let file = crate::regfile::RegFile::from_plan(&plan, "Apply");
+    let lines: Vec<&crate::regfile::Line> = file
+        .lines
+        .iter()
+        .filter(|l| matches!(l, crate::regfile::Line::Key { path, .. } if path.ends_with(key)))
+        .collect();
+    assert_eq!(lines.len(), 2, "one [-key] and one [key]: {lines:?}");
+    // Both off: the list returns to the defaults.
+    profile.set_on(on, false);
+    let plan = crate::apply::plan_apply(&catalog, &profile, &ids, "n");
+    assert!(!of(&plan, on).is_empty());
+    // The Disabled rule on: the policy does not return over it.
+    profile.set_on(off, true);
+    let plan = crate::apply::plan_apply(&catalog, &profile, &ids, "n");
+    assert!(of(&plan, on).is_empty(), "{:?}", of(&plan, on));
+    assert!(!of(&plan, off).is_empty());
+    // Its registry file deletes the list and writes no value, which is a change all the same:
+    // the export of the selection of the Disabled rules alone is made.
+    let selection = vec![on.to_owned(), off.to_owned()];
+    let made = crate::export::reg(&catalog, None, &profile, &selection, false, "off");
+    assert_eq!(made.changes, 1, "{:?}", made.file.lines);
+    assert!(made.file.lines.iter().any(|l| matches!(l,
+        crate::regfile::Line::Key { path, delete: true } if path.ends_with(key))));
+}
+
 #[test]
 fn lists_of_templates_are_built_applied_and_checked() {
     let base = Catalog::embedded().unwrap();

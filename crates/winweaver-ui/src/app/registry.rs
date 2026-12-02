@@ -36,12 +36,10 @@ impl WinWeaver {
         let catalog = &self.catalog;
         let describe = |id: &str| export::describe(catalog, texts, id);
         let lines = RegFile::plan_lines(&plan, &describe);
-        let values = lines
-            .iter()
-            .filter(|l| matches!(l, regfile::Line::Value { .. }))
-            .count();
+        let values = regfile::changes_in(&lines);
         if values == 0 {
-            let text = tr("Nothing for a registry file: the selection writes no registry value");
+            let text =
+                tr("Nothing for a registry file: the selection changes nothing in the registry");
             shell.status = text.to_owned();
             return;
         }
@@ -59,7 +57,7 @@ impl WinWeaver {
                     .unwrap_or_default();
                 shell.active = i;
                 shell.status = trf(
-                    "{n} values of {rules} options added to {file}",
+                    "{n} registry changes of {rules} options added to {file}",
                     &[("n", &values), ("rules", &rules), ("file", &file)],
                 );
             }
@@ -71,7 +69,7 @@ impl WinWeaver {
                 doc.dirty = true;
                 shell.open_tab(Doc::RegFile(Box::new(doc)));
                 shell.status = trf(
-                    "{n} values of {rules} options in a new registry file",
+                    "{n} registry changes of {rules} options in a new registry file",
                     &[("n", &values), ("rules", &rules)],
                 );
             }

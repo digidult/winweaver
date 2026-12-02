@@ -11,7 +11,7 @@ use crate::catalog::Catalog;
 use crate::diff::Diff;
 use crate::i18n::{CatalogTexts, RuleText};
 use crate::profile::Profile;
-use crate::regfile::{Line, RegFile, RuleNotes};
+use crate::regfile::{RegFile, RuleNotes};
 use crate::scripts::{self, ScriptPlan};
 use crate::thispc;
 
@@ -69,7 +69,8 @@ pub struct Scripts {
 pub struct Reg {
     pub file: RegFile,
     pub name: String,
-    pub values: usize,
+    /// The changes of the registry it makes (`regfile::changes_in`).
+    pub changes: usize,
 }
 
 /// A name of a file made of the name of a profile: letters, digits, spaces, hyphens and
@@ -236,15 +237,11 @@ pub fn reg(
         )
     };
     let file = RegFile::from_plan_described(&plan, &title, &|id| describe(catalog, texts, id));
-    let values = file
-        .lines
-        .iter()
-        .filter(|l| matches!(l, Line::Value { .. }))
-        .count();
+    let changes = crate::regfile::changes_in(&file.lines);
     Reg {
         file,
         name: file_name,
-        values,
+        changes,
     }
 }
 
@@ -271,6 +268,7 @@ mod tests {
     use super::*;
     use crate::diff::{RuleDiff, Side};
     use crate::profile::Choice;
+    use crate::regfile::Line;
 
     fn catalog() -> Catalog {
         Catalog::embedded().unwrap()

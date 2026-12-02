@@ -87,6 +87,16 @@ pub fn apply_changes(reg: &dyn Registry, changes: &[Change]) -> (usize, Vec<Stri
     (done, errors)
 }
 
+/// The changes of the registry the lines of a registry file make: the values set or deleted and
+/// the keys deleted. A key made without a value is no change of its own; a Disabled rule of a list
+/// writes only `[-key]` and `[key]`, which is one.
+pub fn changes_in(lines: &[Line]) -> usize {
+    lines
+        .iter()
+        .filter(|l| matches!(l, Line::Value { .. } | Line::Key { delete: true, .. }))
+        .count()
+}
+
 /// A registry file: its header and its lines.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RegFile {

@@ -347,8 +347,9 @@ impl WinWeaver {
     ) {
         let texts = texts_for(&self.texts, &i18n::current());
         let reg = export::reg(&self.catalog, texts, profile, ids, revert, stem);
-        if reg.values == 0 {
-            let text = tr("Nothing for a registry file: the selection writes no registry value");
+        if reg.changes == 0 {
+            let text =
+                tr("Nothing for a registry file: the selection changes nothing in the registry");
             shell.status = text.to_owned();
             return;
         }
@@ -367,8 +368,8 @@ impl WinWeaver {
             return;
         }
         shell.status = trf(
-            "Saved {path} ({n} values); import it as administrator, first on a test PC",
-            &[("path", &path.display()), ("n", &reg.values)],
+            "Saved {path} ({n} registry changes); import it as administrator, first on a test PC",
+            &[("path", &path.display()), ("n", &reg.changes)],
         );
         shell.shown_file = Some((shell.status.clone(), path));
     }
