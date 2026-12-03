@@ -103,7 +103,7 @@ Every folder and module: `docs/spec/04-architecture.md`, section 10. Next to the
     files and logs, which stay English). A new rule needs its texts in
     every `data/catalog/lang/<code>.json` (`translations_cover_every_rule`); `package/lang/be/ui.json` may
     lag (English fills the gaps).
-11. Versions: `version` of the workspace `Cargo.toml` (0.1.58 on 30.11.2026) changes only when the
+11. Versions: `version` of the workspace `Cargo.toml` (0.1.59 on 03.12.2026) changes only when the
     customer asks for it (from 21.11.2026); a pull request leaves it as it is, and its changes go into
     the notes of the version in `docs/releases/`. Every build
     names its commit: `winweaver_core::BUILD` is `<version>+<12 digits of the commit>` (`build.rs` of the core,
