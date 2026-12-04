@@ -166,6 +166,7 @@ fn the_registry_tools_are_off_until_allowed() {
         error_kind(&s, "read_registry_key", json!({ "path": key })),
         "read_failed"
     );
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// Bookmarks and catalogs are read always and changed only when the user allows it.
@@ -244,6 +245,7 @@ fn bookmarks_and_catalogs_are_read_and_changed_only_when_allowed() {
         ),
         "not_found"
     );
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 fn call(s: &Server, name: &str, args: Value) -> Value {
