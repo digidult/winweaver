@@ -131,6 +131,9 @@ premier enregistrement.
 - **Arborescence et volet de détails** : l'arborescence à gauche, l'élément sélectionné à droite. La
   description se réduit avec Ctrl+D. Les règles d'un groupe sélectionné affichent un commutateur en fin
   de ligne.
+  Deux règles en conflit activées en même temps sont marquées « conflit » dans l'arborescence (avec leurs
+  groupes) et dans la description ; si l'on active une règle alors qu'une règle en conflit avec elle est
+  activée, le programme demande d'abord, et un oui désactive l'autre.
 - **Liens** : chaque règle, groupe, catalogue, fichier de profil et clé de registre qu'une vue nomme y
   mène : les règles dont une règle a besoin, celles qui ont besoin d'elle et celles avec lesquelles elle
   est en conflit ; les règles nommées dans les messages ; les groupes au-dessus et à l'intérieur d'un
@@ -164,6 +167,9 @@ Windows, sans rien modifier :
   d'exécution devient activée (en vigueur), désactivée (partiellement ou pas en vigueur) ou garde son
   état (illisible, ou comme sur un Windows neuf) ; les formulaires reprennent l'édition, le fuseau
   horaire et les langues.
+  Les paramètres d'une règle reprennent ce que contient Windows, quel que soit le contenu du profil : un
+  choix, un nombre, un texte, les lignes d'une valeur multiligne et les éléments d'une liste (par exemple
+  les sites d'une liste de blocage).
 - **Lire la sélection dans ce profil** et **Vérifier la sélection sur ce PC** portent sur la règle ou
   le groupe sélectionné.
 - **Enregistrer un script d'application**, **un script de retour aux valeurs par défaut** ou **un

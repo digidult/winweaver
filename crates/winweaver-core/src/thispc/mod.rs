@@ -26,7 +26,7 @@ pub use evaluate::run;
 pub use judge::{Reading, Verdict, judge};
 pub use memory::MemoryMachine;
 pub use plan::{Check, Plan, Probe, audit_path, plan, wildcard};
-pub use report::{CheckResult, InputLanguage, ReadAccount, Report, Status, SystemInfo};
+pub use report::{CheckResult, InputLanguage, ListValue, ReadAccount, Report, Status, SystemInfo};
 
 /// Why a rule is left out of the work on a running Windows.
 pub const ONLY_DURING_INSTALL: &str = "takes effect only during Windows installation";

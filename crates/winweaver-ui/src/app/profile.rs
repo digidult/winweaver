@@ -317,8 +317,45 @@ impl WinWeaver {
                 self.reveal_selection(shell);
             }
             ProfileAct::Toggle(id, on) => {
+                let against = match self.active_profile(shell) {
+                    Some(doc) if on => resolver::conflicts_on(&self.catalog, &doc.profile, &id),
+                    _ => Vec::new(),
+                };
+                if against.is_empty() {
+                    if let Some(doc) = self.active_profile(shell) {
+                        doc.profile.set_on(&id, on);
+                    }
+                    self.refresh_active(shell);
+                } else {
+                    // The rule stays off until the answer: a no leaves the profile as it is.
+                    let texts = texts_for(&self.texts, &i18n::current());
+                    let title = |id: &str| match self.catalog.rule(id) {
+                        Some(rule) => views::rtitle(texts, rule).to_owned(),
+                        None => id.to_owned(),
+                    };
+                    let others: Vec<String> = against.iter().map(|other| title(other)).collect();
+                    let text = trf(
+                        "{name} conflicts with what is on: {others}. Turn it on and turn the conflicting options off?",
+                        &[("name", &title(&id)), ("others", &others.join(", "))],
+                    );
+                    shell.ask(Question::new(
+                        tr("Conflicting options"),
+                        text,
+                        tr("Turn on"),
+                        ProfileAct::TurnOnOver(id),
+                    ));
+                }
+            }
+            ProfileAct::TurnOnOver(id) => {
+                let against = match self.active_profile(shell) {
+                    Some(doc) => resolver::conflicts_on(&self.catalog, &doc.profile, &id),
+                    None => Vec::new(),
+                };
                 if let Some(doc) = self.active_profile(shell) {
-                    doc.profile.set_on(&id, on);
+                    for other in &against {
+                        doc.profile.set_on(other, false);
+                    }
+                    doc.profile.set_on(&id, true);
                 }
                 self.refresh_active(shell);
             }

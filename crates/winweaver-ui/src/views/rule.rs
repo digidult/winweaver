@@ -335,6 +335,24 @@ pub(crate) fn rule_detail(
                 }
             }
         });
+        let against = doc.resolution.conflicting(&rule.id);
+        if !against.is_empty() {
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(
+                    style::palette(ui).warn,
+                    tr("Conflict: both are on and only one can take effect. Turn one off:"),
+                );
+                for other in against {
+                    let title = catalog.rule(other).map_or(other, |r| rtitle(texts, r));
+                    if ui.link(title).clicked() {
+                        acts.push(Act::Profile(ProfileAct::Reveal(Sel::Rule(
+                            other.to_owned(),
+                        ))));
+                    }
+                }
+            });
+        }
     });
     if !rule.params.is_empty() {
         block(ui, |ui| {

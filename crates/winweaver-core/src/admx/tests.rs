@@ -867,6 +867,165 @@ fn lists_of_templates_are_built_applied_and_checked() {
     );
 }
 
+/// A read of this PC takes the list and the lines a policy holds in the registry into its
+/// parameters and turns the policy on, whatever list the profile held, and its Disabled rule
+/// goes off. A key that holds nothing turns the policy off and tells nothing of the Disabled
+/// rule, since a clean Windows has the same. A report of an audit script older than the items
+/// of a list compares the list as before.
+#[test]
+fn a_read_takes_the_lists_of_this_pc_into_the_profile() {
+    use crate::registry::Data;
+    use crate::thispc::{self, MemoryMachine, Verdict};
+    let base = Catalog::embedded().unwrap();
+    let (catalog, _) = merge(&base, &[sample()]).unwrap();
+    let on = "admx.sample.lines";
+    let off = "admx.sample.lines.off";
+    let ids = vec![on.to_owned(), off.to_owned()];
+    let key = "HKLM:\\Software\\Policies\\Test\\N";
+    let lines = "HKLM:\\Software\\Policies\\Test";
+    let mut m = MemoryMachine::default();
+    // The numbers of the names give the order, not the order the key lists them in.
+    m.set(key, "10", Data::Sz("https://c.example".into()));
+    m.set(key, "2", Data::Sz("https://wps.com".into()));
+    m.set(key, "1", Data::Sz("https://*.wps.com".into()));
+    m.set(
+        lines,
+        "Lines",
+        Data::MultiSz(vec!["one, two".into(), "three".into()]),
+    );
+    let read = |m: &MemoryMachine, profile: &crate::profile::Profile| {
+        let plan = thispc::plan(&catalog, profile, &ids);
+        let report = thispc::run(m, &plan, false, "now");
+        let readings = thispc::judge(&catalog, &plan, &report.results);
+        (
+            thispc::capture(&catalog, profile, &readings, None).0,
+            readings,
+        )
+    };
+    // The profile has the Disabled rule on and no list at all.
+    let mut profile = crate::profile::Profile::from_defaults("test", &catalog);
+    profile.set_on(off, true);
+    let (got, readings) = read(&m, &profile);
+    assert_eq!(readings[0].verdict, Verdict::InEffect, "{readings:?}");
+    assert_eq!(readings[1].verdict, Verdict::NotInEffect, "{readings:?}");
+    assert!(got.is_on(on) && !got.is_on(off));
+    // A check of the profile against this PC tells that Windows holds other values.
+    assert_eq!(
+        readings[0].other_params(&catalog, &profile),
+        vec!["e2".to_owned(), "e1".to_owned()]
+    );
+    assert_eq!(
+        got.rules[on].params["e2"],
+        Value::from(vec![
+            "https://*.wps.com",
+            "https://wps.com",
+            "https://c.example"
+        ])
+    );
+    assert_eq!(
+        got.rules[on].params["e1"],
+        Value::from(vec!["one, two", "three"]),
+        "a line with a comma stays one line"
+    );
+    // What was read is what the rule writes: a second read finds it in effect as it is.
+    let (again, readings) = read(&m, &got);
+    assert_eq!(readings[0].verdict, Verdict::InEffect);
+    assert!(readings[0].other_params(&catalog, &got).is_empty());
+    assert_eq!(again.rules[on].params, got.rules[on].params);
+    // A report without the items of the list (an older audit script) compares the list only.
+    let plan = thispc::plan(&catalog, &profile, &ids);
+    let mut report = thispc::run(&m, &plan, false, "now");
+    for result in &mut report.results {
+        result.items = None;
+    }
+    let text = serde_json::json!({ "results": report.results }).to_string();
+    assert!(!text.contains("\"items\""), "{text}");
+    let old = thispc::Report::parse(&text, "old.json").unwrap();
+    let readings = thispc::judge(&catalog, &plan, &old.results);
+    assert_eq!(readings[0].verdict, Verdict::NotInEffect, "{readings:?}");
+    assert!(readings[0].params.is_empty());
+    // A report with them is judged as the native read.
+    let report = thispc::run(&m, &plan, false, "now");
+    let text = serde_json::json!({ "results": report.results }).to_string();
+    let parsed = thispc::Report::parse(&text, "new.json").unwrap();
+    assert_eq!(parsed.results, report.results);
+    // The key holds nothing: the policy goes off and keeps the list of the profile, and the
+    // Disabled rule, which a clean Windows fits as well, stays as the profile has it.
+    let empty = MemoryMachine::default();
+    let (cleared, readings) = read(&empty, &got);
+    assert_eq!(readings[0].verdict, Verdict::NotInEffect, "{readings:?}");
+    assert_eq!(readings[1].verdict, Verdict::AsDefault, "{readings:?}");
+    assert!(!cleared.is_on(on) && !cleared.is_on(off));
+    assert_eq!(cleared.rules[on].params, got.rules[on].params);
+    // A list whose items name their values: every value of the key is an item.
+    let listed = "admx.sample.listed";
+    let ids = vec![listed.to_owned(), format!("{listed}.off")];
+    let mut m = MemoryMachine::default();
+    let key = "HKLM:\\Software\\Policies\\Test\\L";
+    m.set(key, "a.example", Data::Sz("a.example".into()));
+    m.set(key, "b.example", Data::Sz("b.example".into()));
+    let profile = crate::profile::Profile::from_defaults("test", &catalog);
+    let plan = thispc::plan(&catalog, &profile, &ids);
+    let report = thispc::run(&m, &plan, false, "now");
+    let readings = thispc::judge(&catalog, &plan, &report.results);
+    let (got, _) = thispc::capture(&catalog, &profile, &readings, None);
+    assert!(got.is_on(listed) && !got.is_on(&ids[1]));
+    assert_eq!(
+        got.rules[listed].params["e1"],
+        Value::from(vec!["a.example", "b.example"])
+    );
+}
+
+/// The Disabled rule of a policy deletes its values, which a clean Windows fits too: a read
+/// turns it on only where the catalog names a default the absence differs from. Two rules that
+/// conflict and are both on are told once, and the rules a rule goes on over are named.
+#[test]
+fn a_disabled_rule_is_read_against_the_default_and_conflicts_are_named() {
+    use crate::thispc::{self, MemoryMachine, Verdict};
+    let base = Catalog::embedded().unwrap();
+    let on = "admx.sample.lines";
+    let off = "admx.sample.lines.off";
+    let ids = vec![on.to_owned(), off.to_owned()];
+    let verdict = |file: CatalogFile| {
+        let (catalog, _) = merge(&base, &[file]).unwrap();
+        let profile = crate::profile::Profile::from_defaults("test", &catalog);
+        let plan = thispc::plan(&catalog, &profile, &ids);
+        let report = thispc::run(&MemoryMachine::default(), &plan, false, "now");
+        let readings = thispc::judge(&catalog, &plan, &report.results);
+        let (got, _) = thispc::capture(&catalog, &profile, &readings, None);
+        (readings[1].verdict, got.is_on(off))
+    };
+    assert_eq!(verdict(sample()), (Verdict::AsDefault, false));
+    let with_default = |default: &str| {
+        let mut file = sample();
+        let rule = file.rules.iter_mut().find(|r| r.id == off).unwrap();
+        for action in &mut rule.actions {
+            if let Action::RegRemove { default: d, .. } = action {
+                *d = Some(Value::from(default));
+            }
+        }
+        file
+    };
+    assert_eq!(verdict(with_default("absent")), (Verdict::AsDefault, false));
+    assert_eq!(verdict(with_default("one")), (Verdict::InEffect, true));
+
+    let (catalog, _) = merge(&base, &[sample()]).unwrap();
+    let mut profile = crate::profile::Profile::from_defaults("test", &catalog);
+    profile.set_on(on, true);
+    assert!(crate::resolver::conflicts_on(&catalog, &profile, on).is_empty());
+    assert_eq!(
+        crate::resolver::conflicts_on(&catalog, &profile, off),
+        vec![on.to_owned()]
+    );
+    let r = crate::resolver::resolve(&catalog, &profile);
+    assert!(r.conflicts.is_empty() && !r.conflicts_with(on));
+    profile.set_on(off, true);
+    let r = crate::resolver::resolve(&catalog, &profile);
+    assert_eq!(r.conflicts, vec![(on.to_owned(), off.to_owned())]);
+    assert_eq!(r.conflicting(off), vec![on]);
+    assert!(r.conflicts_with(on) && !r.conflicts_with("admx.sample.listed"));
+}
+
 #[test]
 fn xml_without_dtd_or_unknown_entities() {
     assert!(parse_xml("<!DOCTYPE x [<!ENTITY a \"b\">]><x>&a;</x>").is_err());

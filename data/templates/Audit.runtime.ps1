@@ -16,8 +16,11 @@ $IsAdmin = (New-Object Security.Principal.WindowsPrincipal([Security.Principal.W
 $Results = New-Object System.Collections.Generic.List[object]
 
 function Add-Result {
-    param([string]$Rule, [string]$Check, [string]$Status, $Current, $Expected, [string]$Note = '')
-    $Results.Add([pscustomobject]@{ rule = $Rule; check = $Check; status = $Status; current = (@($Current) -join ','); expected = (@($Expected) -join ','); note = $Note })
+    # -Items: the values a list check found in its key, or the lines of a multi-line value, each @{ name; value }.
+    param([string]$Rule, [string]$Check, [string]$Status, $Current, $Expected, [string]$Note = '', $Items = $null)
+    $result = [ordered]@{ rule = $Rule; check = $Check; status = $Status; current = (@($Current) -join ','); expected = (@($Expected) -join ','); note = $Note }
+    if ($null -ne $Items) { $result.items = @($Items) }
+    $Results.Add([pscustomobject]$result)
 }
 
 function Get-RegValue {
@@ -39,7 +42,9 @@ function Test-Reg {
     $ok = if ($Kind -in 'DWord', 'QWord') { [int64]$current -eq [int64]$Expected }
           elseif ($Kind -in 'MultiString', 'Binary') { (@($current) -join ',') -eq (@($Expected) -join ',') }
           else { [string]$current -eq [string]$Expected }
-    Add-Result $Rule "$Path\$Name" $(if ($ok) { 'ok' } else { 'differs' }) $current $Expected $Note
+    $lines = $null
+    if ($Kind -eq 'MultiString') { $lines = @(@($current) | ForEach-Object { @{ name = ''; value = [string]$_ } }) }
+    Add-Result $Rule "$Path\$Name" $(if ($ok) { 'ok' } else { 'differs' }) $current $Expected $Note $lines
 }
 
 function Test-RegList {
@@ -56,7 +61,8 @@ function Test-RegList {
     $current = @($present | ForEach-Object { '{0}={1}' -f $_, $key.GetValue($_, $null, 'DoNotExpandEnvironmentNames') })
     $expected = @(for ($i = 0; $i -lt $Names.Count; $i++) { '{0}={1}' -f $Names[$i], $Values[$i] })
     $what = if ($Additive) { "$Path (list, other values allowed)" } else { "$Path (list)" }
-    Add-Result $Rule $what $(if ($ok) { 'ok' } else { 'differs' }) $current $expected $Note
+    $items = @($present | ForEach-Object { @{ name = [string]$_; value = [string]$key.GetValue($_, $null, 'DoNotExpandEnvironmentNames') } })
+    Add-Result $Rule $what $(if ($ok) { 'ok' } else { 'differs' }) $current $expected $Note $items
 }
 
 function Test-RegAbsent {

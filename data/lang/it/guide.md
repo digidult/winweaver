@@ -122,6 +122,9 @@ password attendono una password principale prima del primo salvataggio.
 - **Albero e riquadro dei dettagli**: l'albero a sinistra, l'elemento selezionato a destra. La
   descrizione si comprime con Ctrl+D. Le regole di un gruppo selezionato mostrano un interruttore alla
   fine delle loro righe.
+  Due regole in conflitto attivate insieme sono contrassegnate con «conflitto» nell'albero (con i loro
+  gruppi) e nella descrizione; se si attiva una regola mentre è attiva una regola in conflitto con essa, il
+  programma chiede prima, e un sì disattiva l'altra.
 - **Collegamenti**: ogni regola, gruppo, catalogo, file di profilo e chiave di registro che una vista
   nomina vi conduce: le regole di cui una regola ha bisogno, quelle che ne hanno bisogno e quelle con cui
   è in conflitto; le regole nominate nei messaggi; i gruppi sopra e dentro un gruppo; lo stesso criterio
@@ -155,6 +158,9 @@ modificare nulla:
   diventa attivata (in vigore), disattivata (in vigore solo in parte o non in vigore) oppure mantiene
   il suo stato (non leggibile, o come in un Windows appena installato); i moduli ricevono l'edizione, il
   fuso orario e le lingue.
+  I parametri di una regola prendono ciò che contiene Windows, qualunque cosa contenesse il profilo: una
+  scelta, un numero, un testo, le righe di un valore su più righe e gli elementi di un elenco (per esempio i
+  siti di un elenco di blocco).
 - **Leggi la selezione in questo profilo** e **Verifica la selezione su questo PC** agiscono sulla
   regola o sul gruppo selezionato.
 - **Salva uno script di applicazione**, **uno script di ripristino dei valori predefiniti** o **uno

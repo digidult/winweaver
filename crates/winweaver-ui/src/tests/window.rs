@@ -661,3 +661,98 @@ fn sample_pol() -> Vec<u8> {
     bytes.extend(entry(update, "**DeleteValues", 1, &names));
     bytes
 }
+
+/// A rule that goes on while a rule it conflicts with is on asks first: a no leaves the profile
+/// as it is, a yes turns the other rule off. Two conflicting rules that are both on all the
+/// same (a profile of a file, a read of this PC) are marked in the tree, with their groups.
+#[test]
+fn a_rule_goes_on_over_a_conflicting_rule_only_after_a_yes() {
+    let catalog = Catalog::embedded().unwrap();
+    let (nav, desktop) = ("nav.gallery-hidden", "desktop.gallery");
+    let mut profile = Profile::from_defaults("Office", &catalog);
+    profile.set_on(nav, false);
+    profile.set_on(desktop, false);
+    let mut app = Window::new(
+        WinWeaver::new(catalog.clone(), Vec::new()),
+        Settings::default(),
+    );
+    app.shell.docs = vec![Doc::Profile(Box::new(ProfileDoc::new(
+        profile, None, &catalog,
+    )))];
+    app.shell.active = 0;
+    let on = |app: &Window<WinWeaver>, id: &str| match app.shell.docs.first() {
+        Some(Doc::Profile(doc)) => doc.profile.is_on(id),
+        _ => panic!("a profile"),
+    };
+    let toggle = |id: &str| Act::Profile(ProfileAct::Toggle(id.to_owned(), true));
+    app.apply(vec![toggle(nav)]);
+    assert!(app.shell.question.is_none() && on(&app, nav));
+    app.apply(vec![toggle(desktop)]);
+    let question = app.shell.question.as_ref().expect("a conflict asks");
+    assert!(question.text.contains("Gallery"), "{}", question.text);
+    assert!(!on(&app, desktop), "nothing changes before the answer");
+    app.apply(vec![Act::Shell(ShellAct::Answer(false))]);
+    assert!(on(&app, nav) && !on(&app, desktop));
+    app.apply(vec![toggle(desktop), Act::Shell(ShellAct::Answer(true))]);
+    assert!(on(&app, desktop) && !on(&app, nav));
+    // A rule goes off without a question.
+    app.apply(vec![Act::Profile(ProfileAct::Toggle(
+        desktop.to_owned(),
+        false,
+    ))]);
+    assert!(app.shell.question.is_none() && !on(&app, desktop));
+
+    let Some(Doc::Profile(doc)) = app.shell.docs.first_mut() else {
+        panic!("a profile");
+    };
+    doc.profile.set_on(nav, true);
+    doc.profile.set_on(desktop, true);
+    doc.only_on = true;
+    doc.refresh(&catalog);
+    let index = catalog.search_index(None);
+    let mut rows = Vec::new();
+    for root in catalog.child_groups(None) {
+        views::tree_rows(
+            &mut rows,
+            &catalog,
+            None,
+            &index,
+            doc,
+            &[],
+            &root.id,
+            0,
+            false,
+        );
+    }
+    let marked: Vec<&Sel> = rows
+        .iter()
+        .filter(|r| r.right == tr("conflict"))
+        .map(|r| &r.key.0)
+        .collect();
+    assert_eq!(marked.len(), 2, "{marked:?}");
+    assert!(marked.contains(&&Sel::Rule(nav.to_owned())));
+    assert!(marked.contains(&&Sel::Rule(desktop.to_owned())));
+    let group = catalog.rule(nav).unwrap().group.clone();
+    let row = rows
+        .iter()
+        .find(|r| r.key.0 == Sel::Group(group.clone()))
+        .unwrap();
+    assert!(row.right.ends_with(", conflict"), "{}", row.right);
+    doc.profile.set_on(nav, false);
+    doc.refresh(&catalog);
+    let mut rows = Vec::new();
+    for root in catalog.child_groups(None) {
+        views::tree_rows(
+            &mut rows,
+            &catalog,
+            None,
+            &index,
+            doc,
+            &[],
+            &root.id,
+            0,
+            false,
+        );
+    }
+    assert!(rows.iter().all(|r| !r.right.contains("conflict")));
+}

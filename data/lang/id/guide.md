@@ -121,6 +121,9 @@ sandi utama sebelum penyimpanan pertama.
   profil; tab lain mencari di semua yang ditampilkannya.
 - **Pohon dan panel detail**: pohon di sebelah kiri, item yang dipilih di sebelah kanan. Deskripsi
   diciutkan dengan Ctrl+D. Aturan dari grup yang dipilih menampilkan tombol alih di ujung barisnya.
+  Dua aturan yang berkonflik dan sama-sama aktif ditandai dengan "konflik" di pohon (beserta grupnya) dan di
+  deskripsi; jika sebuah aturan diaktifkan saat aturan yang berkonflik dengannya aktif, program bertanya
+  lebih dahulu, dan jawaban ya menonaktifkan aturan yang lain.
 - **Tautan**: setiap aturan, grup, katalog, file profil, dan kunci registri yang disebut tampilan
   mengarah ke sana: aturan yang dibutuhkan suatu aturan, yang membutuhkannya, dan yang berkonflik
   dengannya; aturan yang disebut dalam pesan; grup di atas dan di dalam sebuah grup; kebijakan yang sama
@@ -150,6 +153,9 @@ apa pun:
 - **Baca PC ini ke profil baru**: setiap aturan yang dapat dinilai pada Windows yang sedang berjalan menjadi
   aktif (berlaku), nonaktif (berlaku sebagian atau tidak berlaku), atau mempertahankan statusnya (tidak dapat
   dibaca, atau sama seperti pada Windows yang bersih); formulir mengambil edisi, zona waktu, dan bahasa.
+  Parameter sebuah aturan mengambil apa yang disimpan Windows, apa pun isi profil sebelumnya: pilihan,
+  angka, teks, baris dari nilai multibaris, dan item dari sebuah daftar (misalnya situs dalam daftar
+  blokir).
 - **Baca pilihan ke profil ini** dan **Periksa pilihan di PC ini** bekerja pada aturan atau grup
   yang dipilih.
 - **Simpan skrip penerapan**, **skrip pengembalian ke default**, atau **skrip audit** menulis skrip

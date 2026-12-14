@@ -117,6 +117,9 @@ password before the first save.
   and values, and by the values the profile gives it; the other tabs search everything they show.
 - **Tree and detail panel**: the tree on the left, the selected item on the right. The description
   folds with Ctrl+D. The rules of a selected group show a switch at the end of their rows.
+  Two rules that conflict and are both on are marked `conflict` in the tree, their groups too, and in the
+  description; a rule that goes on while one it conflicts with is on asks first, and a yes turns the other
+  one off.
 - **Links**: every rule, group, catalog, profile file and registry key a view names leads to it: the
   rules a rule needs, the ones that need it and the ones it conflicts with; the rules named in the
   messages; the groups above and inside a group; the same policy in other catalogs; the rules that write
@@ -148,6 +151,8 @@ anything:
 - **Read this PC into a new profile**: every rule that can be judged on a running Windows becomes on
   (in effect), off (partly or not in effect) or keeps its state (not readable, or as on a clean
   Windows); the forms take the edition, the time zone and the languages.
+  The parameters of a rule take what Windows holds, whatever the profile held: a choice, a number, a text,
+  the lines of a multi-line value and the items of a list (the sites of a block list, for one).
 - **Read the selection into this profile** and **Check the selection on this PC** work on the
   selected rule or group.
 - **Save an apply script**, **a return-to-defaults script** or **an audit script** writes a PowerShell

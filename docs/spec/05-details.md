@@ -12,6 +12,22 @@ change, read the section of the part it touches.
   equal to its default, an absent policy value, a reg-remove of an absent value) is "as on a clean Windows"
   and keeps its state when read; an app absent from both package lists is evidence of its removal.
 
+- Parameters are read from what a check found, never from the list of the profile. A value that is one
+  parameter alone gives a choice, a number or a text from `CheckResult::current`, and the lines of a
+  multi-line value from `CheckResult::items`; a `reg-list` check carries every value of its key there
+  (`ListValue`, a name and a value), and `judge::list_read` turns them into the items of the list
+  parameter (`Probe::RegList::param`, `naming`, `prefix`): numbered names in the order of their numbers,
+  then, in a list that owns its key, the other values; an additive list takes only the values named as
+  it names its own. Items found make the check match (the list read is the list in effect), none leave
+  it as compared. `current` joins values by commas, so it is never parsed back: a report of an audit
+  script older than `items` compares its lists and reads none. The audit script writes `items` for a
+  list and a multi-line value (`Add-Result -Items`, a property only where given).
+
+- The Disabled rule `<id>.off` of a policy deletes values, which a clean Windows fits too: its checks
+  are evidence only where the action names a default other than `absent` (`judge::evidence`), so a read
+  turns it on there and leaves it as the profile has it elsewhere. A policy read in effect turns its
+  Disabled rule off, since the values it deletes are there.
+
 - Rules left out of This PC: the installation passes (windowsPE, the xml rules), the first sign-in and the
   sign-in screen (`HKU:\.DEFAULT`). The audit script and the native read produce the same checks in the same
   order, so a report of the script on another PC pairs with the plan (rule by rule, check by check).
@@ -377,6 +393,14 @@ change, read the section of the part it touches.
   Load catalogs (`Act::LoadCatalogs`) reads only the rule ids of the files that are not loaded
   (`admx::rule_ids`, a stream), checks and loads the ones that hold some, the templates of this Windows
   first, and the selection follows an option between the catalog and the unknown group.
+
+- Conflicts: `resolver::resolve` tells a pair of conflicting rules in effect once, whichever of the two
+  names the other (`Resolution::conflicts`, `conflicts_with`, `conflicting`), and
+  `resolver::conflicts_on` names the rules chosen on a rule conflicts with. `ProfileAct::Toggle` asks
+  with them before a rule goes on (the question is built in `app/profile.rs`, since wwlite has no
+  `question.rs`); its yes is `ProfileAct::TurnOnOver`, which turns them off and the rule on. A profile
+  of a file, a read of this PC or the MCP server may still hold two of them on: the tree marks them and
+  the check of the profile names them.
 
 - Lists (`Param::List`, `Action::RegList`): a `reg-list` writes the items of its list parameter as the values
   of a key, named by the items, a prefix and a number from 1 (an empty prefix gives 1, 2, 3), or `name=value`

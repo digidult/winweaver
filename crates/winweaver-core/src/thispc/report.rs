@@ -29,6 +29,20 @@ pub struct CheckResult {
     pub expected: String,
     #[serde(default)]
     pub note: String,
+    /// The values a list check found in its key, or the lines of a multi-line value (their
+    /// names empty): what the parameters of a rule are read from. `None` in a report of an
+    /// audit script older than this field, whose lists are compared and never read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<ListValue>>,
+}
+
+/// A value of a key that holds a list: its name and its data as text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ListValue {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub value: String,
 }
 
 /// An input language read from Windows.
@@ -153,6 +167,15 @@ impl Report {
                 current: field(&item, "current"),
                 expected: field(&item, "expected"),
                 note: field(&item, "note"),
+                items: item.get("items").filter(|v| !v.is_null()).map(|_| {
+                    items(&item, "items")
+                        .iter()
+                        .map(|v| ListValue {
+                            name: field(v, "name"),
+                            value: field(v, "value"),
+                        })
+                        .collect()
+                }),
             });
         }
         Ok(Self {
