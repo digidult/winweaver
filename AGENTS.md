@@ -2,7 +2,7 @@
 
 For agents and developers: where things are, what to read first, which rules apply, where the
 information that changes is.
-Updated with every change of structure, commands or task status. Last update: 30.11.2026.
+Updated with every change of structure, commands or task status. Last update: 14.12.2026.
 
 Repository: https://github.com/digidult/winweaver (public since 21.11.2026, branch `main`). Commits are authored by
 `digidult <271767060+digidult@users.noreply.github.com>` (a local `git config` of this clone, never global).
@@ -103,9 +103,9 @@ Every folder and module: `docs/spec/04-architecture.md`, section 10. Next to the
     files and logs, which stay English). A new rule needs its texts in
     every `data/catalog/lang/<code>.json` (`translations_cover_every_rule`); `package/lang/be/ui.json` may
     lag (English fills the gaps).
-11. Versions: `version` of the workspace `Cargo.toml` (0.1.59 on 03.12.2026) changes only when the
+11. Versions: `version` of the workspace `Cargo.toml` (0.1.60 on 14.12.2026) changes only when the
     customer asks for it (from 21.11.2026); a pull request leaves it as it is, and its changes go into
-    the notes of the version in `docs/releases/`. Every build
+    the notes of the next version (item 13). Every build
     names its commit: `winweaver_core::BUILD` is `<version>+<12 digits of the commit>` (`build.rs` of the core,
     `WINWEAVER_COMMIT` set by CI), shown by `--version`, About, the logs, the MCP server, the answer file
     and the scripts.
@@ -113,6 +113,14 @@ Every folder and module: `docs/spec/04-architecture.md`, section 10. Next to the
     version, written with it); what is planned is in `docs/todo/` (a file a subject), and a task done
     leaves `docs/todo/` for the lasting documentation: the specification (`docs/spec/`, with the facts
     of `05-details.md`), `docs/wasm.md`, the guides.
+13. The notes of a version are `docs/releases/v<version>.md`, one file a version (from 14.12.2026). The
+    changes of a pull request go into the notes of the next version: the version of `Cargo.toml` while
+    no release of it is published, and after its release (a pre-release counts) a new file of the
+    version after it (the third number plus one, unless the customer has named another), made by the
+    first pull request after the release, while `Cargo.toml` keeps its version until the customer
+    asks for the next release. The notes of a release that is published are never changed without
+    separate instructions of the customer: no new item, no correction, no rename. `gh release list`
+    tells what is published.
 
 ## 5. Commands
 
@@ -225,11 +233,15 @@ winweaver --mcp stdio --mode read
 winweaver --mcp http --port 8765 --token <token> --mode edit --read-pc
 ```
 
-A release: the customer names the version (set in the workspace `Cargo.toml` by a pull request with
-`docs/releases/v<version>.md`), then a tag only when the customer asks for that release in so many
-words; the job `release` publishes the zips with the notes `docs/releases/<tag>.md` (the notes GitHub
-makes without the file). A tag with a hyphen (`v0.1.57-alpha`, `v0.2.0-beta.1`) is a pre-release of the
-version of `Cargo.toml`, which names the archives:
+A release: the customer names the version (set in the workspace `Cargo.toml` by a pull request; the
+notes `docs/releases/v<version>.md` are there already, written with the changes, item 13 of section
+4), then a tag only when the customer asks for that release in so many words. The job `release`
+publishes the zips with those notes as the description of the release, with no step by hand: the
+file of the version of `Cargo.toml`, also for a pre-release (`v0.1.60-alpha` shows
+`docs/releases/v0.1.60.md`); a file named by the tag itself comes first (the releases up to 0.1.59
+have one). The first job of a tag stops the run, before anything is built, when the tag is not one
+of the version of `Cargo.toml` or the notes are missing. A tag with a hyphen (`v0.1.57-alpha`,
+`v0.2.0-beta.1`) is a pre-release of the version of `Cargo.toml`, which names the archives:
 
 ```bash
 git tag -a v0.3.0 -m "WinWeaver 0.3.0"
@@ -288,4 +300,5 @@ supports (Windows 7 and 8.1 are not).
 A structure changed: section 3 and `docs/spec/04-architecture.md`. A command appeared: section 5. A
 fact that affects future changes: its section of `docs/spec/05-details.md`. A rule or a decision of the
 customer: section 4 or 7. A task planned: `docs/todo/`; a task done: out of `docs/todo/` into the lasting
-documentation and the notes of its version in `docs/releases/`. The date in the header on every change.
+documentation and the notes of the next version in `docs/releases/` (item 13 of section 4: never the
+notes of a release that is published). The date in the header on every change.

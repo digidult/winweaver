@@ -54,6 +54,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The notes of the release (a tag)
+        # A tag is a release of the version of Cargo.toml, shown with the notes of that version,
+        # docs/releases/v<version>.md (AGENTS.md, section 5). A tag of another version, or one
+        # without its notes, stops here, before anything is built.
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          tag="${GITHUB_REF_NAME}"
+          if [ "$tag" != "v$v" ] && [ "${tag#"v$v-"}" = "$tag" ]; then
+            echo "::error::The tag $tag is not a release of the version $v of Cargo.toml"
+            exit 1
+          fi
+          if [ ! -f "docs/releases/$tag.md" ] && [ ! -f "docs/releases/v$v.md" ]; then
+            echo "::error::No notes of the release: docs/releases/v$v.md is missing"
+            exit 1
+          fi
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -363,9 +379,16 @@ jobs:
           (cd dist-web && zip -qr "../dist/winweaverweb-$v.zip" winweaverweb)
       - name: Release notes file
         id: notes
+        # The notes of the version of Cargo.toml, which a pre-release (v0.1.60-alpha) shows too;
+        # a file named by the tag itself comes first (the releases up to 0.1.59 have one). The
+        # first job has checked that one of the two is there.
         run: |
-          f="docs/releases/${GITHUB_REF_NAME}.md"
-          if [ -f "$f" ]; then echo "path=$f" >> "$GITHUB_OUTPUT"; else echo "path=" >> "$GITHUB_OUTPUT"; fi
+          v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          f=""
+          for name in "${GITHUB_REF_NAME}" "v$v"; do
+            if [ -f "docs/releases/$name.md" ]; then f="docs/releases/$name.md"; break; fi
+          done
+          echo "path=$f" >> "$GITHUB_OUTPUT"
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*.zip

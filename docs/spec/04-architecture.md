@@ -168,7 +168,8 @@ errors.
   with the screenshots of the window, the catalog check, the release build, the window smoke test, the
   archives `WinWeaver-<version>.zip` and `wwlite-<version>.zip`) and a job on Ubuntu that builds the
   browser edition
-  (`wwlite-web-<version>`); a tag `v<version>` publishes a release with `docs/releases/v<version>.md`.
+  (`wwlite-web-<version>`); a tag `v<version>` or `v<version>-<suffix>` (a pre-release) publishes a
+  release with `docs/releases/v<version>.md` as its description.
 - The zip is the deliverable: unzip, run. Nothing is installed.
 
 ## 8. Testing

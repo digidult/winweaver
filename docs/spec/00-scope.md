@@ -116,10 +116,11 @@ of Microsoft are not redistributed by the program; the user imports them from th
   Author `digidult`.
 - A feature is a branch and a pull request into `main`, which the customer merges. CI runs on demand,
   with the word of the user, and for a tag (`AGENTS.md` section 5).
-- The version of the workspace grows with every pull request that reaches `main`: an agent changes the
-  third number alone, the first and the second change on the word of the customer. Every build names its commit (`<version>+<12 digits of the commit>`),
-  shown by `--version`, About, the logs, the MCP server, the answer file and the scripts. A release has its
-  notes in `docs/releases/v<version>.md`.
+- The version of the workspace changes only on the word of the customer; a pull request leaves it.
+  Every build names its commit (`<version>+<12 digits of the commit>`), shown by `--version`, About, the
+  logs, the MCP server, the answer file and the scripts. A release has its notes in
+  `docs/releases/v<version>.md`, written with the changes before it and never changed after it is
+  published (`AGENTS.md`, section 4).
 - The customer's work PC has no Rust toolchain and gets none: builds, tests and any run of the program
   happen in CI or in a VM. On that PC agents only read.
 - Documentation changes go in the same pull request as the code they describe: this specification, the
