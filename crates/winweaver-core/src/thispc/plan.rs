@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::catalog::{Action, Catalog, RegKind, Rule, values};
+use crate::catalog::{Action, Catalog, ListNames, Param, RegKind, Rule, values};
 use crate::profile::Profile;
 use crate::render;
 
@@ -33,6 +33,11 @@ pub enum Probe {
         names: Vec<String>,
         values: Vec<String>,
         additive: bool,
+        /// The list parameter the items of the key are read into, when the rule has one.
+        param: Option<String>,
+        /// How the values of the items are named, with the prefix of the numbered names.
+        naming: ListNames,
+        prefix: String,
     },
     Service {
         name: String,
@@ -215,13 +220,17 @@ fn checks_of(
             let (path, note) = audit_path(path);
             let items = render::list_values(params, param);
             match values::list_entries(*names, prefix, &items) {
-                Ok((names, values)) => vec![check(
+                Ok((list_names, values)) => vec![check(
                     Probe::RegList {
                         path,
                         kind: *kind,
-                        names,
+                        names: list_names,
                         values,
                         additive: *additive,
+                        param: matches!(rule.params.get(param), Some(Param::List { .. }))
+                            .then(|| param.clone()),
+                        naming: *names,
+                        prefix: prefix.clone(),
                     },
                     note,
                 )],

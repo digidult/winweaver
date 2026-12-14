@@ -128,6 +128,9 @@ Kennwörter warten vor dem ersten Speichern auf ein Masterkennwort.
   und über die Werte, die das Profil ihr gibt; die anderen Tabs durchsuchen alles, was sie zeigen.
 - **Struktur und Detailbereich**: links die Struktur, rechts das ausgewählte Element. Die Beschreibung wird
   mit Ctrl+D eingeklappt. Die Regeln einer ausgewählten Gruppe zeigen am Ende ihrer Zeilen einen Schalter.
+  Zwei Regeln, die in Konflikt stehen und beide eingeschaltet sind, werden im Baum (mit ihren Gruppen) und
+  in der Beschreibung mit „Konflikt“ markiert; wird eine Regel eingeschaltet, während eine mit ihr in
+  Konflikt stehende eingeschaltet ist, fragt das Programm zuerst, und ein Ja schaltet die andere aus.
 - **Links**: jede Regel, Gruppe, jeder Katalog, jede Profildatei und jeder Registrierungsschlüssel, den
   eine Ansicht nennt, führt dorthin: die Regeln, die eine Regel braucht, die sie brauchen und mit denen
   sie in Konflikt steht; die in den Meldungen genannten Regeln; die Gruppen über und in einer Gruppe;
@@ -161,6 +164,9 @@ Kennwörter warten vor dem ersten Speichern auf ein Masterkennwort.
   lässt, wird eingeschaltet (wirksam), ausgeschaltet (teilweise oder nicht wirksam) oder behält ihren
   Zustand (nicht lesbar oder wie auf einem frisch installierten Windows); die Formulare übernehmen die
   Edition, die Zeitzone und die Sprachen.
+  Die Parameter einer Regel übernehmen, was Windows enthält, was auch immer im Profil stand: eine Auswahl,
+  eine Zahl, einen Text, die Zeilen eines mehrzeiligen Werts und die Einträge einer Liste (zum Beispiel die
+  Websites einer Sperrliste).
 - **Auswahl in dieses Profil einlesen** und **Auswahl auf diesem PC prüfen** wirken auf die ausgewählte
   Regel oder Gruppe.
 - **Anwendungsskript speichern**, **Skript zum Zurücksetzen auf die Standardwerte speichern** oder

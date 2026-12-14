@@ -7,7 +7,7 @@ use crate::catalog::{RegKind, values};
 use crate::registry::Data;
 
 use super::plan::{Check, Plan, Probe, wildcard};
-use super::report::{CheckResult, Report, Status};
+use super::report::{CheckResult, ListValue, Report, Status};
 use super::{
     Components, Machine, NOTE_ADMIN, NOTE_NOT_ON_BUILD, PROVISIONED_PACKAGES, SERVICES,
     USER_PACKAGES,
@@ -54,6 +54,23 @@ fn result(check: &Check, status: Status, current: String, note: &str) -> CheckRe
         current,
         expected,
         note,
+        items: None,
+    }
+}
+
+/// The lines of a multi-line value as the items a list parameter is read from.
+fn lines_of(data: &Data) -> Option<Vec<ListValue>> {
+    match data {
+        Data::MultiSz(lines) => Some(
+            lines
+                .iter()
+                .map(|line| ListValue {
+                    name: String::new(),
+                    value: line.clone(),
+                })
+                .collect(),
+        ),
+        _ => None,
     }
 }
 
@@ -101,7 +118,9 @@ fn evaluate(machine: &dyn Machine, components: Option<&Components>, check: &Chec
                 } else {
                     Status::Differs
                 };
-                result(check, status, data.audit_text(), "")
+                let mut found = result(check, status, data.audit_text(), "");
+                found.items = lines_of(&data);
+                found
             }
         },
         Probe::RegAbsent { path, name, .. } => match machine.value(path, name) {
@@ -139,7 +158,17 @@ fn evaluate(machine: &dyn Machine, components: Option<&Components>, check: &Chec
                     .collect::<Vec<_>>()
                     .join(",");
                 let status = if ok { Status::Ok } else { Status::Differs };
-                result(check, status, current, "")
+                let mut found = result(check, status, current, "");
+                found.items = Some(
+                    present
+                        .iter()
+                        .map(|(n, d)| ListValue {
+                            name: n.clone(),
+                            value: d.audit_text(),
+                        })
+                        .collect(),
+                );
+                found
             }
         },
         Probe::Service { name, start, .. } => {

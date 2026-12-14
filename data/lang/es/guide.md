@@ -128,6 +128,9 @@ cuentas; sus contraseñas esperan una contraseña maestra antes del primer guard
 - **Árbol y panel de detalles**: el árbol a la izquierda y el elemento seleccionado a la derecha. La
   descripción se contrae con Ctrl+D. Las reglas de un grupo seleccionado muestran un conmutador al final de
   sus filas.
+  Dos reglas en conflicto que están activadas a la vez se marcan con «conflicto» en el árbol (con sus
+  grupos) y en la descripción; si se activa una regla mientras está activada otra con la que entra en
+  conflicto, el programa pregunta primero, y un sí desactiva la otra.
 - **Enlaces**: cada regla, grupo, catálogo, archivo de perfil y clave del registro que nombra una vista
   lleva a él: las reglas que necesita una regla, las que la necesitan y aquellas con las que entra en
   conflicto; las reglas nombradas en los mensajes; los grupos por encima y dentro de un grupo; la misma
@@ -160,6 +163,9 @@ cambiar nada:
 - **Leer este equipo en un perfil nuevo**: cada regla que se puede evaluar en un Windows en ejecución queda
   activada (en vigor), desactivada (en vigor solo en parte o sin efecto) o mantiene su estado (no se puede
   leer, o está como en un Windows limpio); los formularios toman la edición, la zona horaria y los idiomas.
+  Los parámetros de una regla toman lo que contiene Windows, tuviera lo que tuviera el perfil: una opción,
+  un número, un texto, las líneas de un valor de varias líneas y los elementos de una lista (por ejemplo,
+  los sitios de una lista de bloqueo).
 - **Leer la selección en este perfil** y **Comprobar la selección en este equipo** actúan sobre la regla o
   el grupo seleccionados.
 - **Guardar un script de aplicación**, **un script de restablecimiento de los valores predeterminados** o

@@ -4,10 +4,11 @@
 use indexmap::IndexMap;
 use serde_json::Value;
 
-use crate::catalog::{Catalog, Param, check::same_value, values};
+use crate::catalog::{Catalog, ListNames, Param, check::same_value, values};
+use crate::profile::Profile;
 
 use super::plan::{Check, Plan, Probe};
-use super::report::{CheckResult, Status};
+use super::report::{CheckResult, ListValue, Status};
 
 /// What a reading says about a rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -58,6 +59,28 @@ pub struct Reading {
     pub differing: Vec<String>,
 }
 
+impl Reading {
+    /// The parameters read whose value is not the one the profile gives the rule: a rule in
+    /// effect with them is in effect with other values than the profile has.
+    pub fn other_params(&self, catalog: &Catalog, profile: &Profile) -> Vec<String> {
+        self.params
+            .iter()
+            .filter(|(name, read)| {
+                let mine = profile
+                    .param(catalog, &self.rule, name)
+                    .unwrap_or(Value::Null);
+                match read {
+                    Value::Array(_) => {
+                        values::list_items(Some(read)) != values::list_items(Some(&mine))
+                    }
+                    _ => !same_value(&mine, read),
+                }
+            })
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+}
+
 /// The value read for a parameter, when it is one the parameter accepts.
 fn param_value(param: &Param, current: &str) -> Option<Value> {
     let current = current.trim();
@@ -83,6 +106,89 @@ fn param_value(param: &Param, current: &str) -> Option<Value> {
         }
         Param::List { .. } => None,
     }
+}
+
+/// The value a check read for a parameter: the lines of a multi-line value for a list, the
+/// text of the value for the others.
+fn read_value(param: &Param, result: &CheckResult) -> Option<Value> {
+    match (param, &result.items) {
+        (Param::List { .. }, Some(lines)) => {
+            let items: Vec<&str> = lines
+                .iter()
+                .map(|line| line.value.trim())
+                .filter(|line| !line.is_empty())
+                .collect();
+            (!items.is_empty()).then(|| Value::from(items))
+        }
+        _ => param_value(param, &result.current),
+    }
+}
+
+/// The items a key holds for the list parameter of a `reg-list`, in the order the rule writes
+/// them. A list that owns its key (not additive) takes every value of the key; an additive one
+/// takes only the values named as the list names its own, since the others belong to something
+/// else.
+fn list_read(
+    naming: ListNames,
+    prefix: &str,
+    additive: bool,
+    present: &[ListValue],
+) -> Vec<String> {
+    // The default value of a key is no item of a list: no list names a value so.
+    let present: Vec<&ListValue> = present
+        .iter()
+        .filter(|v| !v.name.is_empty() && v.name != "(Default)")
+        .collect();
+    let items: Vec<String> = match naming {
+        ListNames::Numbered => {
+            let number = |name: &str| {
+                let head = name.get(..prefix.len())?;
+                let digits = &name[prefix.len()..];
+                (head.eq_ignore_ascii_case(prefix)
+                    && !digits.is_empty()
+                    && digits.bytes().all(|b| b.is_ascii_digit()))
+                .then(|| digits.parse::<u64>().ok())
+                .flatten()
+            };
+            let mut numbered: Vec<(u64, &ListValue)> = present
+                .iter()
+                .filter_map(|v| number(&v.name).map(|n| (n, *v)))
+                .collect();
+            numbered.sort_by_key(|(n, _)| *n);
+            let others = present
+                .iter()
+                .copied()
+                .filter(|v| !additive && number(&v.name).is_none());
+            numbered
+                .into_iter()
+                .map(|(_, v)| v)
+                .chain(others)
+                .map(|v| v.value.clone())
+                .collect()
+        }
+        ListNames::Items => present
+            .iter()
+            .filter(|v| !additive || v.name.eq_ignore_ascii_case(&v.value))
+            .map(|v| {
+                if v.value.trim().is_empty() {
+                    v.name.clone()
+                } else {
+                    v.value.clone()
+                }
+            })
+            .collect(),
+        ListNames::Pairs => present
+            .iter()
+            .filter(|v| !v.name.trim().is_empty())
+            .map(|v| format!("{}={}", v.name, v.value))
+            .collect(),
+    };
+    items
+        .iter()
+        .map(|item| item.trim())
+        .filter(|item| !item.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// Whether the Windows default of an action is a value (not absent, not unknown).
@@ -162,16 +268,36 @@ pub fn judge(catalog: &Catalog, plan: &Plan, results: &[CheckResult]) -> Vec<Rea
             if let Probe::Reg { param: Some(p), .. } = &check.probe
                 && status != Status::Unknown
                 && let Some(param) = rule.params.get(p)
-                && let Some(v) = param_value(param, &res.current)
+                && let Some(v) = read_value(param, res)
             {
                 status = Status::Ok;
                 reading.params.insert(p.clone(), v.clone());
                 read = Some(v);
             }
+            // The items a key holds are the value of the list parameter, whatever list the
+            // profile holds: a list read is a list in effect.
+            let mut list = false;
+            if let Probe::RegList {
+                param: Some(p),
+                naming,
+                prefix,
+                additive,
+                ..
+            } = &check.probe
+                && status != Status::Unknown
+                && let Some(present) = &res.items
+            {
+                let items = list_read(*naming, prefix, *additive, present);
+                if !items.is_empty() {
+                    status = Status::Ok;
+                    reading.params.insert(p.clone(), Value::from(items));
+                    list = true;
+                }
+            }
             match status {
                 Status::Ok => {
                     reading.ok += 1;
-                    if evidence(&check.probe, read.as_ref()) {
+                    if list || evidence(&check.probe, read.as_ref()) {
                         any_evidence = true;
                         ok_evidence += 1;
                     }
@@ -207,4 +333,61 @@ pub fn judge(catalog: &Catalog, plan: &Plan, results: &[CheckResult]) -> Vec<Rea
         out.push(reading);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn values(pairs: &[(&str, &str)]) -> Vec<ListValue> {
+        pairs
+            .iter()
+            .map(|(name, value)| ListValue {
+                name: (*name).to_owned(),
+                value: (*value).to_owned(),
+            })
+            .collect()
+    }
+
+    /// The items of a key by the three ways a list names its values, in a list that owns its
+    /// key and in an additive one.
+    #[test]
+    fn the_items_of_a_list_are_read_by_the_names_of_its_values() {
+        let key = values(&[
+            ("Item10", "j"),
+            ("item2", "b"),
+            ("Item1", " a "),
+            ("Other", "x"),
+            ("(Default)", "d"),
+            ("Item", "no number"),
+            ("Item3", " "),
+        ]);
+        assert_eq!(
+            list_read(ListNames::Numbered, "Item", false, &key),
+            vec!["a", "b", "j", "x", "no number"]
+        );
+        assert_eq!(
+            list_read(ListNames::Numbered, "Item", true, &key),
+            vec!["a", "b", "j"]
+        );
+        let plain = values(&[("2", "b"), ("1", "a"), ("x1", "c")]);
+        assert_eq!(
+            list_read(ListNames::Numbered, "", true, &plain),
+            vec!["a", "b"]
+        );
+        let named = values(&[("a.example", "A.example"), ("b", "other"), ("c", "")]);
+        assert_eq!(
+            list_read(ListNames::Items, "", false, &named),
+            vec!["A.example", "other", "c"]
+        );
+        assert_eq!(
+            list_read(ListNames::Items, "", true, &named),
+            vec!["A.example"]
+        );
+        assert_eq!(
+            list_read(ListNames::Pairs, "", false, &named),
+            vec!["a.example=A.example", "b=other", "c="]
+        );
+        assert!(list_read(ListNames::Pairs, "", false, &[]).is_empty());
+    }
 }

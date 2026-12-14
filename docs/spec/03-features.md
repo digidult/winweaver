@@ -23,7 +23,9 @@ lists the planned changes.
   other values of the key go first), the start type of a service, a program run with arguments, an
   optional feature, capabilities removed by a name pattern, Store apps removed by package name.
 - Relations: `requires` (a rule switched off switches off the rules that need it; a rule switched on
-  switches on what it needs, with a message), `conflicts` (both ways), linked policies (an imported policy
+  switches on what it needs, with a message), `conflicts` (both ways: two of them in effect are marked in the tree and in the detail panel, and a
+  rule that goes on while one it conflicts with is on asks first, a yes turning the other off and a no
+  leaving the profile as it is), linked policies (an imported policy
   without parameters whose every registry action a built-in rule in effect has too is shown on, its check
   box disabled with the built-in rule in the tip, and it stays off in the profile; chosen on, it stays a
   normal rule).
@@ -112,11 +114,16 @@ lists the planned changes.
   window runs as administrator; the window says so), or as on a clean Windows (a value equal to its
   default, an absent policy value: no evidence, so the rule keeps the state of the open profile). The
   values of the default user profile are read in the current user, with a note. The read of the whole PC
-  covers the policies of the loaded imports too. Parameters take the values read when they fit (list parameters are
-  not read); the forms take the edition, the time zone, the locales, the input languages and layouts and
+  covers the policies of the loaded imports too. Parameters take the values read when they fit, whatever the profile
+  held: a choice, a number, a text, the lines of a multi-line value and the items a key holds for a list
+  (a list read is a list in effect, so the rule goes on with it; a key without items leaves the list of
+  the profile and the rule off). The Disabled rule of a policy, which deletes its values, is read on
+  only where the catalog names a default the absence differs from: a clean Windows fits it too. The
+  forms take the edition, the time zone, the locales, the input languages and layouts and
   the local accounts with their groups (no password), never the computer name.
 - The result is a new profile named after the computer, or the selection read into the open profile; Check
-  the selection shows the state on this PC without changing the profile.
+  the selection shows the state on this PC without changing the profile, and a rule on that Windows
+  holds with another choice, number, text or list than the profile is told as differing.
 - Apply: the selection made to match the profile, natively: the rules on are applied with the rules they
   need, the rules off return to their Windows defaults; after a confirmation that counts the changes no
   undo takes back, Windows asks for the permission (UAC) and the elevated helper backs up every value it

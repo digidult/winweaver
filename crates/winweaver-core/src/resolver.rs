@@ -2,7 +2,8 @@
 //!
 //! A rule is in effect when it is chosen on and every rule it requires is in effect; otherwise
 //! it is blocked by the first required rule that is not. Two conflicting rules in effect are
-//! reported, not changed: the window asks the user which one to keep. An imported policy whose
+//! reported, not changed: the window marks them and asks, before a rule goes on, whether the
+//! rules it conflicts with go off ([`conflicts_on`]). An imported policy whose
 //! registry values a built-in rule in effect writes is linked to that rule: it is shown on and
 //! stays off, since the built-in rule writes the values.
 
@@ -51,6 +52,27 @@ impl Resolution {
         self.linked.get(id).map(String::as_str)
     }
 
+    /// Whether a rule in effect conflicts with another rule in effect.
+    pub fn conflicts_with(&self, id: &str) -> bool {
+        self.conflicts.iter().any(|(a, b)| a == id || b == id)
+    }
+
+    /// The rules in effect that a rule in effect conflicts with.
+    pub fn conflicting(&self, id: &str) -> Vec<&str> {
+        self.conflicts
+            .iter()
+            .filter_map(|(a, b)| {
+                if a == id {
+                    Some(b.as_str())
+                } else if b == id {
+                    Some(a.as_str())
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
     /// Whether a rule is shown on: in effect, or an imported policy a built-in rule writes.
     pub fn shown_on(&self, id: &str) -> bool {
         self.in_effect(id) || self.linked.contains_key(id)
@@ -70,13 +92,40 @@ pub fn resolve(catalog: &Catalog, profile: &Profile) -> Resolution {
             continue;
         }
         for other in &rule.conflicts {
-            if resolution.in_effect(other) && rule.id.as_str() < other.as_str() {
-                resolution.conflicts.push((rule.id.clone(), other.clone()));
+            if !resolution.in_effect(other) || *other == rule.id {
+                continue;
+            }
+            // A pair is told once, whichever of the two rules names the other.
+            let pair = if rule.id.as_str() < other.as_str() {
+                (rule.id.clone(), other.clone())
+            } else {
+                (other.clone(), rule.id.clone())
+            };
+            if !resolution.conflicts.contains(&pair) {
+                resolution.conflicts.push(pair);
             }
         }
     }
     resolution.linked = links(catalog, &resolution);
     resolution
+}
+
+/// The rules chosen on in the profile that conflict with a rule, whichever of the two names the
+/// other, in the order of the catalog: what goes off when the rule goes on over them.
+pub fn conflicts_on(catalog: &Catalog, profile: &Profile, id: &str) -> Vec<String> {
+    let Some(rule) = catalog.rule(id) else {
+        return Vec::new();
+    };
+    catalog
+        .rules()
+        .iter()
+        .filter(|other| {
+            other.id != id
+                && profile.is_on(&other.id)
+                && (rule.conflicts.contains(&other.id) || other.conflicts.iter().any(|c| c == id))
+        })
+        .map(|other| other.id.clone())
+        .collect()
 }
 
 /// The path and the value name of a registry write in lower case, as Windows compares them.

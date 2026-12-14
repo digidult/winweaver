@@ -207,11 +207,16 @@ impl WinWeaver {
         let mut differ = 0;
         for r in readings {
             let on = doc.resolution.in_effect(&r.rule);
-            let agrees = match r.verdict {
-                Verdict::InEffect | Verdict::AsDefault => on || r.verdict == Verdict::AsDefault,
-                Verdict::Partly | Verdict::NotInEffect => !on,
-                Verdict::NotReadable => true,
-            };
+            // A rule on that Windows holds with another choice or another list differs too.
+            let other = on
+                && r.verdict == Verdict::InEffect
+                && !r.other_params(&self.catalog, &doc.profile).is_empty();
+            let agrees = !other
+                && match r.verdict {
+                    Verdict::InEffect | Verdict::AsDefault => on || r.verdict == Verdict::AsDefault,
+                    Verdict::Partly | Verdict::NotInEffect => !on,
+                    Verdict::NotReadable => true,
+                };
             if !agrees {
                 differ += 1;
             }
@@ -222,7 +227,10 @@ impl WinWeaver {
                     Severity::Warning
                 },
                 target: Target::Rule(r.rule.clone()),
-                text: if on {
+                text: if other {
+                    tr("This PC: in effect with other values of its parameters than the profile has")
+                        .to_owned()
+                } else if on {
                     trf(
                         "This PC: {verdict} (on in the profile)",
                         &[("verdict", &verdict_text(r.verdict))],

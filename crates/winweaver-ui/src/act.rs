@@ -143,7 +143,10 @@ pub enum ProfileAct {
     Select(Sel),
     /// Selects an item of the profile in front and opens its tree down to it: a link of a view.
     Reveal(Sel),
+    /// Switches a rule; a rule that goes on while a rule it conflicts with is on asks first.
     Toggle(String, bool),
+    /// Turns a rule on and the rules on it conflicts with off: the yes of that question.
+    TurnOnOver(String),
     SetGroup(String, bool),
     SetParam(String, String, Value),
     Expand(String, bool),

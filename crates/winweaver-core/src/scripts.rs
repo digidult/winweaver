@@ -429,6 +429,7 @@ fn audit_line(rule: &Rule, check: &thispc::Check) -> Result<String, RenderError>
             names,
             values,
             additive,
+            ..
         } => {
             let list = |items: &[String]| items.iter().map(|t| q(t)).collect::<Vec<_>>().join(",");
             format!(

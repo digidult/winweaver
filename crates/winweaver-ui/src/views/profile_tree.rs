@@ -35,6 +35,9 @@ pub(crate) fn tree_rows(
         .filter(|r| doc.resolution.shown_on(&r.id))
         .count();
     let open = filtered || doc.expanded.contains(gid);
+    // A group tells of a conflict under it, so that it is found in a folded tree.
+    let conflict = !doc.resolution.conflicts.is_empty()
+        && rules.iter().any(|r| doc.resolution.conflicts_with(&r.id));
     let check = if total > 0 && on == total {
         tree::Check::On
     } else if on > 0 {
@@ -46,7 +49,11 @@ pub(crate) fn tree_rows(
         key: (Sel::Group(gid.to_owned()), None),
         depth,
         title: gtitle(texts, group).to_owned(),
-        right: format!("{on}/{total}"),
+        right: if conflict {
+            trf("{on}/{total}, conflict", &[("on", &on), ("total", &total)])
+        } else {
+            format!("{on}/{total}")
+        },
         check,
         open: Some(open),
         muted: false,
@@ -101,13 +108,19 @@ pub(crate) fn tree_rows(
         } else {
             tree::Check::Off
         };
-        let switch =
-            (inline && group_selected && rule.params.is_empty() && !linked).then_some(chosen);
+        // Two conflicting rules in effect are marked at the right end, in place of the
+        // parameter and of the inline switch (the check box still switches the rule).
+        let conflict =
+            !doc.resolution.conflicts.is_empty() && doc.resolution.conflicts_with(&rule.id);
+        let switch = (inline && group_selected && rule.params.is_empty() && !linked && !conflict)
+            .then_some(chosen);
         rows.push(tree::Row {
             key: (Sel::Rule(rule.id.clone()), Some(gid.to_owned())),
             depth: depth + 1,
             title: rtitle(texts, rule).to_owned(),
-            right: if switch.is_some() {
+            right: if conflict {
+                tr("conflict").to_owned()
+            } else if switch.is_some() {
                 String::new()
             } else {
                 param_summary(catalog, texts, doc, rule)

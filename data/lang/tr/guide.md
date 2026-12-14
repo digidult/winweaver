@@ -121,6 +121,9 @@ ana parola bekler.
   arar.
 - **Ağaç ve ayrıntı paneli**: solda ağaç, sağda seçili öğe. Açıklama Ctrl+D ile daraltılır. Seçili bir
   grubun kuralları, satırlarının sonunda bir anahtar gösterir.
+  Çakışan ve ikisi de açık olan iki kural, ağaçta (gruplarıyla birlikte) ve açıklamada "çakışma" olarak
+  işaretlenir; çakıştığı bir kural açıkken bir kural açılırsa program önce sorar ve evet yanıtı diğerini
+  kapatır.
 - **Bağlantılar**: bir görünümün adını verdiği her kural, grup, katalog, profil dosyası ve kayıt defteri
   anahtarı kendisine götürür: bir kuralın ihtiyaç duyduğu kurallar, ona ihtiyaç duyanlar ve onunla
   çakışanlar; iletilerde adı geçen kurallar; bir grubun üstündeki ve içindeki gruplar; diğer
@@ -152,6 +155,9 @@ Komut çubuğundaki **Bu bilgisayar**, bu bilgisayarın ayarlarını hiçbir şe
 - **Bu bilgisayarı yeni bir profile oku**: çalışan bir Windows'ta değerlendirilebilen her kural açık
   (geçerli) veya kapalı (kısmen geçerli ya da geçerli değil) olur ya da durumunu korur (okunamıyorsa
   veya temiz bir Windows'taki gibiyse); formlar sürümü, saat dilimini ve dilleri alır.
+  Bir kuralın parametreleri, profilde ne olursa olsun Windows'ta bulunanı alır: bir seçim, bir sayı, bir
+  metin, çok satırlı bir değerin satırları ve bir listenin öğeleri (örneğin bir engelleme listesindeki
+  siteler).
 - **Seçimi bu profile oku** ve **Seçimi bu bilgisayarda denetle**, seçili kural veya grup üzerinde
   çalışır.
 - **Uygulama betiğini**, **varsayılanlara dönüş betiğini** veya **denetim betiğini kaydet**, bu ya da

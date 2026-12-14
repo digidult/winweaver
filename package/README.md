@@ -20,7 +20,7 @@ keeps its settings and files in that folder. The guide opens at the first start 
 - **Check and build**: Check (F7) lists errors and warnings; Build (F9) writes `autounattend.xml` and its scripts into
   `output`.
 - **Compare** two profiles (`.wwdiff`): the differences side by side with a comment on each; apply one or all.
-- **This PC**: read its settings into a profile (the features and capabilities of Windows as administrator) and see
+- **This PC**: read its settings into a profile, with the parameters and the lists the registry holds (the features and capabilities of Windows as administrator), and see
   what is in effect; check the selected rules; apply them or
   return them to the Windows defaults as administrator with a backup of every value, and undo a change from its backup.
   The script steps of the rules (.NET 3.5 and drivers from the media, services, accounts) run natively too.
@@ -44,6 +44,8 @@ keeps its settings and files in that folder. The guide opens at the first start 
 - **Registry** of this PC in a tab: keys, values of every type of regedit, edits and deletions that ask
   first, the permissions of keys, bookmarks of keys; every list of what a rule writes opens its key there. A registry file (`.reg`) opens
   as a tab of its keys, values and comments, with the rules that write each key, and is saved without losing a line.
+- **Conflicts**: two options that conflict and are both on are marked in the tree and in the description; an option
+  that goes on over one it conflicts with asks first, and a yes turns the other one off.
 - **Links** to everything a view names: the rules a rule needs, the ones that need it or conflict with it, the rules
   named in the messages, the groups above and inside a group, the same policy in other catalogs, the rules that write
   a registry key; a click shows the item where it lives.
