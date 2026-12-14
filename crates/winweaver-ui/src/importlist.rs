@@ -112,6 +112,8 @@ pub struct ImportEntry {
     /// The name of the import: of the loaded file, else of the header of the file, else the id.
     pub name: String,
     pub bytes: u64,
+    /// An example that came with the program (`CatalogFile::example`).
+    pub example: bool,
 }
 
 /// The order the imports are merged in: the templates of this Windows first.
@@ -131,13 +133,15 @@ pub fn import_files(dir: &Path) -> Vec<(String, PathBuf)> {
     files
 }
 
-/// The ids of the imports the settings load. Settings of an earlier version name the hidden
-/// ones instead: then every catalog file of the folder but those.
+/// The ids of the imports the settings load. New settings, and settings of an earlier version,
+/// which name the hidden ones instead, load every catalog file of the folder but the hidden ones
+/// and the examples: an example that came with the program waits for its switch in the settings.
 pub fn loaded_import_ids(settings: &Settings, dir: &Path) -> Vec<String> {
     match &settings.extra.loaded_imports {
         Some(ids) => ids.clone(),
         None => import_files(dir)
             .into_iter()
+            .filter(|(_, path)| !admx::CatalogHeader::read(path).is_some_and(|h| h.example))
             .map(|(id, _)| id)
             .filter(|id| !settings.extra.hidden_imports.contains(id))
             .collect(),
@@ -171,13 +175,19 @@ pub(crate) fn import_entries(dir: &Path, loaded: &[CatalogFile]) -> Vec<ImportEn
         .into_iter()
         .map(|(id, path)| {
             let bytes = admx::file_size(&path);
-            let name = match loaded.iter().find(|f| f.id == id) {
-                Some(f) => f.name.clone(),
-                None => admx::CatalogHeader::read(&path)
-                    .map(|h| h.name)
-                    .unwrap_or_else(|| id.clone()),
+            let (name, example) = match loaded.iter().find(|f| f.id == id) {
+                Some(f) => (f.name.clone(), f.example),
+                None => match admx::CatalogHeader::read(&path) {
+                    Some(h) => (h.name, h.example),
+                    None => (id.clone(), false),
+                },
             };
-            ImportEntry { id, name, bytes }
+            ImportEntry {
+                id,
+                name,
+                bytes,
+                example,
+            }
         })
         .collect()
 }

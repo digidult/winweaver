@@ -110,9 +110,11 @@ keeps an optional comment of several lines by the key of an item: `rule:<id>`, `
 
 The rules and groups of one catalog of the user, an import of policy templates or a catalog made in the
 editor: `format` `winweaver-catalog`, `version` (2; a file of version 1 is still read), `kind` (`admx`),
-`id`, `name`, `windows` (the build the templates came from), `created`, `groups`, `rules`, `texts` and
+`id`, `name`, `windows` (the build the templates came from), `created`, `example` (`true` in a file that
+comes with the program: it is listed among the imports and loaded only once the user checks it; left
+out of every other file), `groups`, `rules`, `texts` and
 `skipped` (the policies the import of templates or the lines the import of a registry file left out,
-and why). Plain JSON. A rule of the file is a rule of the
+and why). Plain JSON, on one line as the program writes it or laid out by hand. A rule of the file is a rule of the
 built-in catalog, with every field and every kind of action (`03-features.md` section 2). `texts` holds
 the translations by language code in the form of the translation files of the catalog: `groups` (the
 title and the summary of a group) and `rules` (every text of a rule, the titles of its parameters and of
@@ -158,8 +160,9 @@ with a `title` are read and kept.
   files), `search_history` (20 texts).
 - The fields of WinWeaver beside them: `desc_open`, `desc_sections` (the parts of the description open at
   first), `show_guide_at_start`, `inline_switches`, `hide_unknown` and `loaded_imports` (the ids of the
-  imports that are read and loaded). Without `loaded_imports`, every catalog file of `imports/` but the
-  ones `hidden_imports` names is loaded, and the list is written. `mcp_port` and `mcp_token`, when a file
+  imports that are read and loaded). Without `loaded_imports` (new settings, or the ones of an earlier
+  version), every catalog file of `imports/` but the examples and the ones `hidden_imports` names is
+  loaded, and the list is written. `mcp_port` and `mcp_token`, when a file
   has them, are read once into `mcp/default.wwmcp` and not written back.
 
 ## 8. Draft
@@ -195,7 +198,9 @@ WinWeaver/
 ├── lang/<code>/               ui.json and guide.md: a language added or overriding a built-in one
 │                              (the archive brings Belarusian, be, as the example)
 ├── themes/                    <id>.wwtheme: more themes, or one replacing an embedded theme
-├── imports/                   <id>.wwcatalog: the catalog files of the imported policy templates
+├── imports/                   <id>.wwcatalog: the catalog files of the imported policy templates and
+│                              of the catalogs of the user (the archive brings an example,
+│                              windows_11_ui_tweaks, not loaded until it is checked)
 ├── drafts/                    the drafts of unsaved documents
 ├── mcp/                       <name>.wwmcp; default.wwmcp is the one the MCP tab opens first
 ├── logs/                      winweaver-<date>.log (the window), mcp-<date>.jsonl (the MCP server, its crashes)

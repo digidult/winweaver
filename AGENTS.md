@@ -56,7 +56,7 @@ The information that changes:
 │                          supakov/ww
 ├── data/                  catalog, presets, resources, templates, lang, themes, docs, reference
 ├── agents/                what an AI agent gets in the archive
-├── package/, package-wwlite/   what the archives add
+├── package/, package-wwlite/   what the archives add (package/imports: the example catalogs)
 └── docs/                  spec/ (the specification), releases/ (the history), todo/ (the plans),
                            wasm.md, presentation/
 ```

@@ -255,8 +255,9 @@ change, read the section of the part it touches.
   (`catalogdiff::Mark`: the same, differs, absent, only here; a tinted frame and a word, a legend
   above). A profile tab has the disc `icons::PROFILE`, the gear is the settings'.
 
-- Imports: a policy is `admx.<prefix>.<name>` with `<id>.off`; groups `admx.<import>` under `policies`; a catalog
-  file brings only Reg and RegRemove actions under `HKLM:\` or `DU:\` (checked at every load). Turning a group
+- Imports: a policy is `admx.<prefix>.<name>` with `<id>.off`; groups `admx.<import>` under `policies`; an
+  import of templates brings only Reg and RegRemove actions under `HKLM:\` or `DU:\`, a catalog of the user
+  any action (`02-documents.md` section 5; checked at every load). Turning a group
   on skips imported policies; the read of the whole PC covers the loaded ones (`thispc::whole_pc_rules`: every rule of the catalog).
 
 - Archives (`admx::read_archive`, the button Import an archive): a `.zip` is read in memory with the crate
@@ -385,7 +386,27 @@ change, read the section of the part it touches.
   version: every file but `hidden_imports`, written as the list at the first start), and `read_imports` opens
   no other file, for the window and for the headless MCP (`with_imports` of `main.rs`). The settings list the
   other catalog files of `imports/` by `admx::CatalogHeader::read` (the first 16 KB) with their size;
-  unchecking one drops it from memory and closes its tab.
+  unchecking one drops it from memory and closes its tab. An example (`CatalogFile::example`, in the
+  header too) is left out of the list that settings without `loaded_imports` get
+  (`loaded_import_ids`), so the catalog the archive brings is listed as `an example, not loaded` until
+  its box is checked; then the settings name it like any import. wwlite has no list and reads every
+  catalog file of `imports/`, an example too, so its archive keeps the example in `imports/examples/`.
+
+- The example catalog (`package/imports/windows_11_ui_tweaks.wwcatalog`, laid out by hand, with
+  Ukrainian texts): six settings of the taskbar and of the colours, each as two options, since a rule
+  has one phase. New accounts: `TaskbarAl` and `ShowSecondsInSystemClock` in the default user profile
+  (`default-user`, `DU:`), the four values of `Themes\Personalize` (`AppsUseLightTheme`,
+  `SystemUsesLightTheme`, `ColorPrevalence`, `EnableTransparency`) at the first sign-in
+  (`user-first-logon`, `HKCU:`): a value of that key in the default user profile does not last,
+  because the Active Setup component Themes Setup (`{2C7339CF-...}`, before the one of WinWeaver,
+  `{7A6C3F5E-...}`, in the order of the keys) applies the theme `InstallTheme` of
+  `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes` (`aero.theme`: `SystemMode=Light`,
+  `AppMode=Light`) to a new account. Current user: the same values under `HKCU:` in the phase
+  `specialize`, which the native apply writes for the user who applies them; in an answer file that
+  phase runs as the system account, so there they reach no user. The cause was read from a Windows 11
+  and its documentation (the answer file has `UWPAppsUseLightTheme` alone, for apps, with a theme of
+  its own); no installation has confirmed the order of the two components yet. The test
+  `the_example_catalog_reads_and_its_options_reach_their_scripts` holds the phases.
 
 - Unknown options: choices whose rule the loaded catalog lacks stay in `Profile::unknown`. The tree shows them
   in the group `UNKNOWN_GROUP` at its end (`Sel::Unknown`, left out with `Settings::hide_unknown`), the open
@@ -924,7 +945,9 @@ change, read the section of the part it touches.
   twice (a tab and a breadcrumb).
 
 - The archive: the job Package copies the exe, LICENSE, `package/README.md`, the presets as `profiles/`,
-  `package/lang/` and `agents/` into `dist/WinWeaver` and uploads `dist/`, so the artifact is the one archive; a
+  `package/lang/`, `package/imports/` (the example catalogs: `imports/` of WinWeaver, `imports/examples/`
+  of wwlite, `files/imports/` of winweaverweb with the `files.json` that `manifest.py` writes)
+  and `agents/` into `dist/WinWeaver` and uploads `dist/`, so the artifact is the one archive; a
   tag zips the same folder for the release. Agent texts stay short (local models with small contexts) and name no
   model: the person chooses it.
 

@@ -234,6 +234,8 @@ copy /y target\release\winweaver.exe "%DIST%\WinWeaver\" >nul || goto failed
 copy /y package\README.md "%DIST%\WinWeaver\README.md" >nul || goto failed
 xcopy /e /i /q /y data\presets "%DIST%\WinWeaver\profiles" >nul || goto failed
 xcopy /e /i /q /y package\lang "%DIST%\WinWeaver\lang" >nul || goto failed
+rem The example catalogs: listed among the imports, loaded when the user turns one on.
+xcopy /e /i /q /y package\imports "%DIST%\WinWeaver\imports" >nul || goto failed
 xcopy /e /i /q /y agents "%DIST%\WinWeaver\agents" >nul || goto failed
 
 call :fresh "%DIST%\wwlite" || goto failed
@@ -243,6 +245,10 @@ copy /y package-wwlite\README.md "%DIST%\wwlite\README.md" >nul || goto failed
 xcopy /e /i /q /y data\presets "%DIST%\wwlite\profiles" >nul || goto failed
 copy /y data\lang\de\ui.json "%DIST%\wwlite\lang\de\ui.json" >nul || goto failed
 copy /y package-wwlite\lang\de\guide-lite.txt "%DIST%\wwlite\lang\de\guide-lite.txt" >nul || goto failed
+rem wwlite reads every catalog file of imports at its start and has no list of them, so the
+rem examples wait one folder deeper until the user moves one up.
+mkdir "%DIST%\wwlite\imports\examples"
+copy /y package\imports\*.wwcatalog "%DIST%\wwlite\imports\examples\" >nul || goto failed
 
 if not defined DO_WEB goto web_done
 call :step "Release build of wwlite for the browser"
@@ -271,6 +277,11 @@ call %PY% crates\winweaverweb\web\single.py "%DIST%\winweaverweb\files" "%DIST%\
 if errorlevel 1 goto failed
 copy /y crates\winweaverweb\web\README.md "%DIST%\winweaverweb\README.md" >nul || goto failed
 copy /y crates\winweaverweb\web\manifest.py "%DIST%\winweaverweb\manifest.py" >nul || goto failed
+rem The example catalogs in the folder of the page, named by its list of files.
+mkdir "%DIST%\winweaverweb\files\imports"
+copy /y package\imports\*.wwcatalog "%DIST%\winweaverweb\files\imports\" >nul || goto failed
+call %PY% crates\winweaverweb\web\manifest.py "%DIST%\winweaverweb\files"
+if errorlevel 1 goto failed
 :web_done
 
 call :step "The archives"

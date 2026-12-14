@@ -105,6 +105,10 @@ pub struct CatalogFile {
     pub windows: String,
     #[serde(default)]
     pub created: String,
+    /// An example: a catalog file that comes with the program. It is listed among the imports
+    /// and loaded only once the user turns it on, never because it is in the folder.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub example: bool,
     pub groups: Vec<Group>,
     pub rules: Vec<Rule>,
     /// Texts in other languages than English, by language code.

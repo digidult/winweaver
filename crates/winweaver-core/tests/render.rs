@@ -417,3 +417,82 @@ fn a_profile_without_accounts_builds_and_setup_asks_for_one() {
     );
     assert!(!b.xml.contains("HideLocalAccountScreen"));
 }
+
+/// The example catalog the archives carry in `imports` (`package/imports`): it is read and says
+/// in its header that it is an example, however the file is laid out; its options of the new
+/// accounts reach the scripts of the installation that can set them (the taskbar the default
+/// user profile, the colours the first sign-in, after Windows has applied its default theme over
+/// the profile), and its options of the current user are the ones this PC applies.
+#[test]
+fn the_example_catalog_reads_and_its_options_reach_their_scripts() {
+    use winweaver_core::admx::{self, CatalogFile, CatalogHeader};
+    use winweaver_core::thispc;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../package/imports/windows_11_ui_tweaks.wwcatalog");
+    let file = CatalogFile::load(&path).unwrap();
+    assert!(file.example);
+    let head = CatalogHeader::read(&path).expect("the header of a file laid out by hand");
+    assert!(head.example);
+    assert_eq!((head.id, head.name), (file.id.clone(), file.name.clone()));
+    let name = format!("winweaver-example-{}", std::process::id());
+    let dir = std::env::temp_dir().join(name);
+    std::fs::create_dir_all(&dir).unwrap();
+    let saved = dir.join("saved.wwcatalog");
+    file.save(&saved).unwrap();
+    let again = CatalogFile::load(&saved);
+    let head = CatalogHeader::read(&saved);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(again.unwrap(), file, "a save keeps the file whole");
+    assert!(head.expect("the header of a saved file").example);
+
+    let base = Catalog::embedded().unwrap();
+    let (catalog, _) = admx::merge(&base, std::slice::from_ref(&file)).unwrap();
+    let mut p = preset("office");
+    for r in &file.rules {
+        let rule = catalog.rule(&r.id).unwrap();
+        let new_account = r.id.starts_with("admx.win11.du.");
+        p.set_on(&r.id, new_account);
+        let first_sign_in = rule.phase == Phase::UserFirstLogon;
+        assert_eq!(
+            thispc::exclusion(rule).is_some(),
+            first_sign_in,
+            "{}: this PC applies every option but the ones of the first sign-in",
+            r.id
+        );
+        assert!(new_account || rule.phase == Phase::Specialize, "{}", r.id);
+    }
+    let b = render::build(&catalog, &p, "test").unwrap_or_else(|e| panic!("{e}"));
+    well_formed(&b.xml);
+    let script = |name: &str| {
+        let found = b.scripts.iter().find(|(n, _)| n == name);
+        &found.unwrap_or_else(|| panic!("{name}")).1
+    };
+    let (system, user) = (script("Setup-System.ps1"), script("Setup-User.ps1"));
+    let personalize = "'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'";
+    let colours = [
+        "AppsUseLightTheme",
+        "SystemUsesLightTheme",
+        "ColorPrevalence",
+        "EnableTransparency",
+    ];
+    for name in colours {
+        let line = user
+            .lines()
+            .find(|l| l.contains(&format!("-Name '{name}'")))
+            .unwrap_or_else(|| panic!("{name} at the first sign-in"));
+        assert!(line.contains(personalize), "{line}");
+        assert!(line.contains("-Value 0"), "{line}");
+        assert!(!system.contains(name), "{name} only at the first sign-in");
+    }
+    for name in ["TaskbarAl", "ShowSecondsInSystemClock"] {
+        let line = system
+            .lines()
+            .find(|l| l.contains(&format!("-Name '{name}'")))
+            .unwrap_or_else(|| panic!("{name} in the default user profile"));
+        assert!(line.contains("($du + "), "{line}");
+        assert!(
+            !user.contains(name),
+            "{name} only in the default user profile"
+        );
+    }
+}

@@ -13,7 +13,10 @@ Windows.
   translations into `files/lang/<code>/ui.json`, run `python manifest.py files` (it writes
   `files/files.json`, the list the page reads, since a browser cannot list a folder of a server),
   and serve the folder, for example `python -m http.server 8080 --directory files`. A page opened
-  from the disk (`file://`) cannot load its module; use `winweaverweb.html` there.
+  from the disk (`file://`) cannot load its module; use `winweaverweb.html` there. `files/imports/`
+  comes with an example, `windows_11_ui_tweaks.wwcatalog` (the taskbar and the colours of Windows 11),
+  which `files.json` names already: it is listed in Settings, Policy templates and loaded once you
+  check it.
 
 ## Files
 

@@ -417,6 +417,7 @@
   "Hide the options of the profile whose catalog is not loaded": "Sembunyikan opsi profil yang katalognya tidak dimuat",
   "Unknown options": "Opsi tidak dikenal",
   "Imported ADMX templates become rules under Policies. Only the checked catalogs are read and loaded; when two of them hold a policy, the templates of this Windows win.": "Templat ADMX yang diimpor menjadi aturan di bawah Kebijakan. Hanya katalog yang dicentang yang dibaca dan dimuat; jika dua di antaranya memuat kebijakan yang sama, templat Windows ini yang diutamakan.",
+  "an example, not loaded, {size}": "contoh, tidak dimuat, {size}",
   "not loaded, {size}": "tidak dimuat, {size}",
   "The import was not loaded: {e}": "Impor tidak dimuat: {e}",
   "No imported catalog has these options: import their policy templates in the settings": "Tidak ada katalog impor yang memuat opsi ini: impor templat kebijakannya di pengaturan",

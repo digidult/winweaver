@@ -409,6 +409,7 @@
   "Hide the options of the profile whose catalog is not loaded": "Хаваць опцыі профілю, каталог якіх не загружаны",
   "Unknown options": "Невядомыя опцыі",
   "Imported ADMX templates become rules under Policies. Only the checked catalogs are read and loaded; when two of them hold a policy, the templates of this Windows win.": "Імпартаваныя шаблоны ADMX становяцца правіламі ў раздзеле «Палітыкі». Чытаюцца і загружаюцца толькі адзначаныя каталогі; калі палітыку ўтрымліваюць два з іх, перавага ў шаблонаў гэтай Windows.",
+  "an example, not loaded, {size}": "прыклад, не загружаны, {size}",
   "not loaded, {size}": "не загружаны, {size}",
   "The import was not loaded: {e}": "Імпарт не загружаны: {e}",
   "No imported catalog has these options: import their policy templates in the settings": "Ніводны імпартаваны каталог не мае гэтых опцый: імпартуйце іх шаблоны палітык у наладах",

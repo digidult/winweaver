@@ -417,6 +417,7 @@
   "Hide the options of the profile whose catalog is not loaded": "Kataloğu yüklenmemiş profil seçeneklerini gizle",
   "Unknown options": "Bilinmeyen seçenekler",
   "Imported ADMX templates become rules under Policies. Only the checked catalogs are read and loaded; when two of them hold a policy, the templates of this Windows win.": "İçeri aktarılan ADMX şablonları İlkeler altında kurallara dönüşür. Yalnızca işaretli kataloglar okunur ve yüklenir; bir ilke bunlardan ikisinde bulunduğunda bu Windows'un şablonları önceliklidir.",
+  "an example, not loaded, {size}": "örnek, yüklenmedi, {size}",
   "not loaded, {size}": "yüklenmedi, {size}",
   "The import was not loaded: {e}": "İçeri aktarım yüklenmedi: {e}",
   "No imported catalog has these options: import their policy templates in the settings": "İçeri aktarılan hiçbir katalogda bu seçenekler yok: ilke şablonlarını ayarlardan içeri aktarın",

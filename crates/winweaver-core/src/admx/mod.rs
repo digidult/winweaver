@@ -86,6 +86,9 @@ pub struct CatalogHeader {
     pub windows: String,
     #[serde(default)]
     pub created: String,
+    /// The file is an example: loaded only once the user turns it on (`CatalogFile::example`).
+    #[serde(default)]
+    pub example: bool,
 }
 
 /// How much of the start of a catalog file its header may take.
@@ -121,8 +124,9 @@ pub fn file_size(path: &Path) -> u64 {
 }
 
 impl CatalogHeader {
-    /// The header of a catalog file as WinWeaver writes it: the fields before the groups. `None`
-    /// for another file, a file of another version, or one whose fields come in another order.
+    /// The header of a catalog file as WinWeaver writes it: the fields before the groups, on one
+    /// line or laid out by hand. `None` for another file, a file of another version, or one whose
+    /// fields come in another order.
     pub fn read(path: &Path) -> Option<Self> {
         #[derive(Deserialize)]
         struct Head {
@@ -135,12 +139,16 @@ impl CatalogHeader {
             windows: String,
             #[serde(default)]
             created: String,
+            #[serde(default)]
+            example: bool,
         }
         let bytes = first_bytes(path, HEADER_BYTES)?;
         let text = String::from_utf8_lossy(&bytes);
-        // A quote inside a string of JSON is escaped, so this marks the end of the header.
-        let end = text.find(",\"groups\":")?;
-        let head: Head = serde_json::from_str(&format!("{}}}", &text[..end])).ok()?;
+        // A quote inside a string of JSON is escaped, so this name of a field marks the end of
+        // the header; the comma before it goes with the space around it.
+        let end = text.find("\"groups\"")?;
+        let fields = text[..end].trim_end().strip_suffix(',')?;
+        let head: Head = serde_json::from_str(&format!("{fields}}}")).ok()?;
         let fits = head.format == CATALOG_FORMAT
             && head.version <= CATALOG_VERSION
             && head.kind == "admx"
@@ -151,6 +159,7 @@ impl CatalogHeader {
             name: head.name.chars().take(120).collect(),
             windows: head.windows.chars().take(40).collect(),
             created: head.created.chars().take(40).collect(),
+            example: head.example,
         })
     }
 }

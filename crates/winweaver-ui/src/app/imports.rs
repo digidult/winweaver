@@ -482,6 +482,12 @@ impl WinWeaver {
                             )));
                         }
                     }
+                    None if entry.example => {
+                        ui.weak(trf(
+                            "an example, not loaded, {size}",
+                            &[("size", &size_text(entry.bytes))],
+                        ));
+                    }
                     None => {
                         ui.weak(trf(
                             "not loaded, {size}",

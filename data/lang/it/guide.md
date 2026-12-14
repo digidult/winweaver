@@ -221,6 +221,8 @@ all'apertura del profilo e alla generazione del file di risposte. **Carica catal
 le importazioni che le contengono e carica solo quelle. Un'impostazione (Generale, Finestra) nasconde il
 gruppo.
 
+L'archivio porta un esempio in `imports/`: **Windows 11 UI tweaks** (la barra delle applicazioni e i colori, una volta per gli account di un'installazione e una volta per l'utente corrente). Un esempio compare nell'elenco delle importazioni e resta non caricato finché non lo si spunta.
+
 Il menu **Cataloghi** nella barra di un profilo elenca ogni file di catalogo in `imports/`, caricato o no: uno caricato ha un segno di spunta e il colore di accento, e un clic apre la sua scheda; un altro si carica con un clic e apre anch'esso la sua scheda. L'elenco viene riletto ogni volta che il menu si apre. Per impostazione predefinita un clic su un catalogo del menu lo carica o lo scarica; in Impostazioni, Generale, l'altra scelta lascia nel menu solo i cataloghi caricati e un clic apre la scheda di uno.
 
 Un archivio zip di modelli, come li distribuiscono Chrome, Edge e Firefox, o di un file di catalogo si

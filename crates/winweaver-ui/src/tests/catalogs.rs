@@ -94,6 +94,42 @@ fn only_the_checked_imports_load_and_unknown_options_find_their_catalog() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// An example catalog that came with the program is listed and waits for its switch: new
+/// settings load every other catalog file of the folder, and the switch loads the example as it
+/// loads any import.
+#[test]
+fn an_example_catalog_is_listed_and_loads_only_when_switched_on() {
+    let dir = std::env::temp_dir().join(format!("winweaver-example-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    sample_import(&dir);
+    let imports = dir.join("imports");
+    let id = "windows_11_ui_tweaks";
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../package/imports")
+        .join(format!("{id}.wwcatalog"));
+    std::fs::copy(&source, imports.join(format!("{id}.wwcatalog"))).unwrap();
+    let catalog = Catalog::embedded().unwrap();
+    let mut app = Window::new(WinWeaver::new(catalog, Vec::new()), Settings::default());
+    app.app.full.imports_dir = imports;
+    app.app.load_imports(&mut app.shell);
+    let loaded = |app: &Window<WinWeaver>| app.shell.settings.extra.loaded_imports.clone();
+    assert_eq!(loaded(&app), Some(vec!["test".to_owned()]));
+    assert_eq!(app.app.imports.len(), 1, "the example is not read");
+    let rule = "admx.win11.du.taskbar-align";
+    assert!(app.app.catalog.rule(rule).is_none());
+    let entry = |app: &Window<WinWeaver>| {
+        let list = &app.app.full.import_list;
+        let e = list.iter().find(|e| e.id == id).expect("listed");
+        (e.name.clone(), e.example)
+    };
+    assert_eq!(entry(&app), ("Windows 11 UI tweaks".to_owned(), true));
+    app.apply(vec![Act::Import(ImportAct::Toggle(id.to_owned()))]);
+    assert!(app.app.catalog.rule(rule).is_some(), "{}", app.shell.status);
+    assert_eq!(loaded(&app), Some(vec!["test".to_owned(), id.to_owned()]));
+    assert!(entry(&app).1, "a loaded example is still one");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The menu Catalogs lists every catalog file of the imports folder, read again on request: a
 /// file that is not loaded loads at a click and opens its tab, marked among the loaded ones.
 #[test]

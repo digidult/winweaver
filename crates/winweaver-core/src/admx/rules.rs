@@ -625,6 +625,7 @@ pub fn to_catalog_file(
         name: name.to_owned(),
         windows: windows.to_owned(),
         created: created.to_owned(),
+        example: false,
         groups,
         rules,
         texts,

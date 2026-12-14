@@ -29,7 +29,8 @@ keeps its settings and files in that folder. The guide opens at the first start 
   its title and description in comments; To .reg copies the selected option into a registry file open in a tab.
 - **Policy templates**: import the ADMX templates of this Windows, of a folder, of a zip archive (as Chrome, Edge and
   Firefox ship them, read without unpacking) or a catalog file, also zipped; their policies
-  become rules. Only the imports checked in the settings are loaded. Options of a profile whose catalog is not
+  become rules. Only the imports checked in the settings are loaded; the archive brings an example in
+  `imports/`, Windows 11 UI tweaks, which waits unloaded for its check box. Options of a profile whose catalog is not
   loaded stay in the profile under Unknown options and are left out of the build; Load catalogs finds and loads
   their imports. Compare sets two catalogs side by side; Edit opens a catalog in an editor, New catalog starts
   one of your own: its policies have every feature of the built-in ones (the answer file, scripts, every kind of
@@ -105,7 +106,7 @@ generic key selects the edition during the installation; it does not activate Wi
 | `agents/` | Instructions, skills and a container for AI agents |
 | `winweaver.settings.json`, `bookmarks.wwmarks` | Created when needed; the settings are named after the executable, so a renamed copy keeps its own, and a `settings.json` of an earlier version is read and kept |
 | `output/` | Answer files, scripts, plans and backups of changes of this PC |
-| `imports/` | Imported policy templates |
+| `imports/` | Imported policy templates and your catalogs; `windows_11_ui_tweaks.wwcatalog` is an example of a catalog of your own (the taskbar and the colours of Windows 11), listed in Settings, Policy templates and loaded once you check it |
 | `themes/` | Your themes (`<name>.wwtheme`) |
 | `drafts/`, `logs/` | Unsaved changes; the logs of each day: `winweaver-<date>.log` of the window, `mcp-<date>.jsonl` of the MCP server (one JSON object a line), with the reason when the program fails |
 

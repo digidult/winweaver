@@ -234,6 +234,8 @@ génération, avec un avertissement à l'ouverture du profil et à la générati
 **Charger les catalogues** dans ce groupe trouve les importations qui les contiennent et ne charge que
 celles-ci. Un paramètre (Général, Fenêtre) masque le groupe.
 
+L'archive apporte un exemple dans `imports/` : **Windows 11 UI tweaks** (la barre des tâches et les couleurs, une fois pour les comptes d'une installation et une fois pour l'utilisateur actuel). Un exemple figure dans la liste des imports et reste non chargé tant que vous ne le cochez pas.
+
 Le menu **Catalogues** de la barre d'un profil liste tous les fichiers de catalogue de `imports/`, chargés ou non : un fichier chargé porte une coche et la couleur d'accent, et un clic ouvre son onglet ; un autre se charge d'un clic et ouvre aussi son onglet. La liste est relue à chaque ouverture du menu. Par défaut, un clic sur un catalogue du menu le charge ou le décharge ; dans Paramètres, Général, l'autre choix ne laisse dans le menu que les catalogues chargés, et un clic ouvre l'onglet de l'un d'eux.
 
 Une archive zip de modèles, comme Chrome, Edge et Firefox les distribuent, ou d'un fichier de catalogue

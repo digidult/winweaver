@@ -417,6 +417,7 @@
   "Hide the options of the profile whose catalog is not loaded": "Optionen des Profils ausblenden, deren Katalog nicht geladen ist",
   "Unknown options": "Unbekannte Optionen",
   "Imported ADMX templates become rules under Policies. Only the checked catalogs are read and loaded; when two of them hold a policy, the templates of this Windows win.": "Importierte ADMX-Vorlagen werden zu Regeln unter „Richtlinien“. Nur die markierten Kataloge werden gelesen und geladen; enthalten zwei davon dieselbe Richtlinie, haben die Vorlagen dieses Windows Vorrang.",
+  "an example, not loaded, {size}": "ein Beispiel, nicht geladen, {size}",
   "not loaded, {size}": "nicht geladen, {size}",
   "The import was not loaded: {e}": "Der Import wurde nicht geladen: {e}",
   "No imported catalog has these options: import their policy templates in the settings": "Kein importierter Katalog enthält diese Optionen: Importieren Sie ihre Richtlinienvorlagen in den Einstellungen",

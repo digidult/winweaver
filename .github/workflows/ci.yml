@@ -247,6 +247,8 @@ jobs:
           Copy-Item package/README.md "$root/README.md"
           Copy-Item -Recurse data/presets "$root/profiles"
           Copy-Item -Recurse package/lang "$root/lang"
+          # The example catalogs: listed among the imports, loaded when the user turns one on.
+          Copy-Item -Recurse package/imports "$root/imports"
           Copy-Item -Recurse agents "$root/agents"
           # The light edition wwlite: the profile editor and the build of the answer file.
           $lite = 'dist-wwlite/wwlite'
@@ -256,6 +258,10 @@ jobs:
           Copy-Item -Recurse data/presets "$lite/profiles"
           Copy-Item data/lang/de/ui.json "$lite/lang/de/ui.json"
           Copy-Item package-wwlite/lang/de/guide-lite.txt "$lite/lang/de/guide-lite.txt"
+          # wwlite reads every catalog file of imports at its start and has no list of them, so
+          # the examples wait one folder deeper until the user moves one up.
+          New-Item -ItemType Directory -Force "$lite/imports/examples" | Out-Null
+          Copy-Item package/imports/*.wwcatalog "$lite/imports/examples/"
           "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Presentation
         if: env.PACKAGE == 'true'
@@ -337,7 +343,12 @@ jobs:
           python3 crates/winweaverweb/web/single.py "$web/files" "$web/winweaverweb.html"
           cp crates/winweaverweb/web/README.md "$web/README.md"
           cp crates/winweaverweb/web/manifest.py "$web/manifest.py"
-          ls -l "$web" "$web/files"
+          # The example catalogs in the folder of the page, named by its list of files: a page
+          # served over http lists them among the imports and loads one when the user turns it on.
+          mkdir -p "$web/files/imports"
+          cp package/imports/*.wwcatalog "$web/files/imports/"
+          python3 crates/winweaverweb/web/manifest.py "$web/files"
+          ls -l "$web" "$web/files" "$web/files/imports"
           version="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
