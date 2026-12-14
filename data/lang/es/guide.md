@@ -104,6 +104,8 @@ mismo en otro PC desde un símbolo del sistema abierto como administrador (`-Pas
 las contraseñas). En el formulario **Cuentas** de un perfil, **De un archivo de usuarios** carga sus
 cuentas, con sus contraseñas si da la contraseña maestra. Un cambio del grupo en el formulario marca exactamente este grupo, así la cuenta pasa entre Administradores y Usuarios; la cuenta con la que se ejecuta WinWeaver se queda en Administradores.
 
+**Importar** en la barra de un archivo de usuarios toma de otro archivo de usuarios las cuentas que le faltan al abierto, de modo que dos archivos pasan a ser uno; una cuenta que ambos contienen queda como la tiene el archivo abierto. Si el otro archivo contiene contraseñas, se pide su contraseña maestra, y las contraseñas de las cuentas tomadas vienen con ellas (**Con las contraseñas**) o se quedan (**Sin las contraseñas**); al guardar se cifran con la contraseña maestra del archivo abierto, que se pide si el archivo aún no tiene una. Un archivo cuyas propias contraseñas están bloqueadas toma solo las cuentas: desbloquéelo primero para tomar también las contraseñas.
+
 Mientras el archivo está desbloqueado, el formulario muestra la contraseña de la cuenta seleccionada como
 puntos, con **Mostrar** y **Copiar** (el historial del portapapeles de Windows conserva lo copiado). En
 el formulario **Cuentas** de un perfil, **A un archivo de usuarios** crea un archivo de usuarios con sus

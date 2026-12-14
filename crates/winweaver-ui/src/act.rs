@@ -239,6 +239,14 @@ pub enum UsersAct {
     Check,
     /// Adds the accounts of this PC the file lacks.
     ReadPc,
+    /// Asks for another users file, whose accounts the file in front takes.
+    ImportFile,
+    /// The accounts of another users file the file in front lacks, into it, with the passwords
+    /// of that file when its master password opened them.
+    Merge(
+        Box<users::UsersFile>,
+        Option<winweaver_core::userstore::Passwords>,
+    ),
     /// Asks before an operation on this PC: of every account (`true`) or the selected one.
     AskRun(users::Operation, bool),
     Run(users::Operation, Vec<String>),

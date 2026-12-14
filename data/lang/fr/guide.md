@@ -105,6 +105,8 @@ fait la même chose sur un autre PC depuis une invite de commandes ouverte en ad
 fichier d'utilisateurs** charge ses comptes, avec leurs mots de passe si vous donnez le mot de passe
 principal. Un changement du groupe dans le formulaire coche exactement ce groupe, et le compte passe entre Administrateurs et Utilisateurs ; le compte sous lequel WinWeaver s'exécute reste dans Administrateurs.
 
+**Importer** dans la barre d'un fichier d'utilisateurs prend dans un autre fichier d'utilisateurs les comptes qui manquent au fichier ouvert, de sorte que deux fichiers n'en font plus qu'un ; un compte présent dans les deux reste tel que le fichier ouvert l'a. Si l'autre fichier contient des mots de passe, son mot de passe principal est demandé, et les mots de passe des comptes pris viennent avec eux (**Avec les mots de passe**) ou restent (**Sans les mots de passe**) ; l'enregistrement les chiffre avec le mot de passe principal du fichier ouvert, qui est demandé si le fichier n'en a pas encore. Un fichier dont les propres mots de passe sont verrouillés ne prend que les comptes : déverrouillez-le d'abord pour prendre aussi les mots de passe.
+
 Tant que le fichier est déverrouillé, le formulaire montre le mot de passe du compte sélectionné sous
 forme de points, avec **Afficher** et **Copier** (l'historique du presse-papiers de Windows conserve ce
 qui est copié). Dans le formulaire **Comptes** d'un profil, **Vers un fichier d'utilisateurs** crée un

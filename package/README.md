@@ -58,7 +58,9 @@ keeps its settings and files in that folder. The guide opens at the first start 
 - **Users files** (`.wwusers`): the local accounts to make on a PC (name, group, state, profile folder, what to do
   with an account that exists) with their passwords encrypted under a master password in the same file. Read
   the accounts of this PC into one, create the accounts on this PC or set their passwords as administrator,
-  save a stand-alone script that does the same on another PC, or load the accounts into a profile.
+  save a stand-alone script that does the same on another PC, or load the accounts into a profile. **Import**
+  joins two users files: the open one takes the accounts it lacks, with their passwords when you give the
+  master password of the other file.
 
 Every new answer file goes to a virtual machine first, never straight to working computers.
 

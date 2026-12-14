@@ -93,6 +93,14 @@ change, read the section of the part it touches.
   (`users::script`, any name; the comment of its first line through `render::ascii_text`). The test of
   the Windows runner makes and deletes
   the account `WwUsersTest`.
+  Import of the command bar joins two users files (`UsersAct::ImportFile`, then `UsersAct::Merge`):
+  `UsersFile::take_users` adds the accounts the open file lacks (by name without regard to case; an
+  account both hold is never changed, nor is its password), `Passwords::take` their passwords. The
+  window of the master password is the one of a profile (`UsersImport` with `ImportTarget`); the
+  passwords come only into a file that is unlocked or holds none (`UsersDoc::passwords_locked`: the
+  field and With the passwords are off, since a password set kept beside a locked container would
+  replace it at the save), and a file without a master password asks one (`Purpose::Set`) before
+  `seal` saves. In the browser the file comes through `pick_for` (`Purpose::UsersIntoUsers`).
   The form Accounts makes a users file of its accounts (`users::from_accounts`, `Act::UsersFromProfile`; the
   passwords of the profile go into the tab unlocked, and `UsersDoc::seal` refuses a save until a master
   password is set); the tab shows and copies the password of the selected account (`password_row`,

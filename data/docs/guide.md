@@ -96,6 +96,8 @@ and does the same on another PC from a command prompt opened as administrator (`
 passwords only). In the form **Accounts** of a profile, **From a users file** loads its accounts, with
 their passwords when you give the master password. A change of the group in the form marks exactly this group, so the account moves between Administrators and Users; the account WinWeaver runs as stays in Administrators.
 
+**Import** in the bar of a users file takes the accounts of another users file that the open one lacks, so two files become one; an account both hold stays as the open file has it. When the other file holds passwords, its master password is asked, and the passwords of the accounts taken come along (**With the passwords**) or stay behind (**Without the passwords**); the save encrypts them under the master password of the open file, which is asked when the file has none yet. A file whose own passwords are locked takes the accounts alone: unlock it first to take the passwords too.
+
 While the file is unlocked, the form shows the password of the selected account as dots, with **Show**
 and **Copy** (the clipboard history of Windows keeps what is copied). In the form **Accounts** of a
 profile, **To a users file** makes a users file of its accounts; their passwords wait for a master

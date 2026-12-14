@@ -99,6 +99,8 @@ isteminden başka bir bilgisayarda aynısını yapar (`-PasswordsOnly` yalnızca
 profilin **Hesaplar** formunda **Kullanıcı dosyasından**, ana parolayı verirseniz parolalarıyla birlikte
 hesaplarını yükler. Formda grubun değişmesi tam olarak bu grubu işaretler, böylece hesap Administrators ile Users arasında geçer; WinWeaver'ın çalıştığı hesap Administrators'da kalır.
 
+Bir kullanıcı dosyasının çubuğundaki **İçeri aktar**, başka bir kullanıcı dosyasından açık dosyada bulunmayan hesapları alır; böylece iki dosya tek dosya olur. İkisinde de bulunan bir hesap, açık dosyadaki haliyle kalır. Diğer dosyada parolalar varsa ana parolası sorulur ve alınan hesapların parolaları onlarla birlikte gelir (**Parolalarla**) ya da geride kalır (**Parolalar olmadan**); kaydederken bunlar açık dosyanın ana parolasıyla şifrelenir, dosyanın henüz ana parolası yoksa bu parola sorulur. Kendi parolaları kilitli olan bir dosya yalnızca hesapları alır: parolaları da almak için önce kilidini açın.
+
 Dosyanın kilidi açıkken form, seçili hesabın parolasını nokta olarak gösterir; **Göster** ve **Kopyala**
 düğmeleri vardır (Windows pano geçmişi kopyalananı saklar). Bir profilin **Hesaplar** formunda
 **Kullanıcı dosyasına**, hesaplarından bir kullanıcı dosyası oluşturur; parolaları ilk kayıttan önce bir

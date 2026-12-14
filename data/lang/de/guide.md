@@ -105,6 +105,8 @@ geöffneten Eingabeaufforderung (`-PasswordsOnly` setzt nur die Kennwörter). Im
 Profils lädt **Aus einer Benutzerdatei** deren Konten, mit ihren Kennwörtern, wenn Sie das Masterkennwort
 eingeben. Ein Wechsel der Gruppe im Formular markiert genau diese Gruppe, sodass das Konto zwischen Administratoren und Benutzern wechselt; das Konto, unter dem WinWeaver läuft, bleibt bei den Administratoren.
 
+**Importieren** in der Leiste einer Benutzerdatei übernimmt aus einer anderen Benutzerdatei die Konten, die der geöffneten fehlen, sodass aus zwei Dateien eine wird; ein Konto, das beide enthalten, bleibt so, wie die geöffnete Datei es hat. Enthält die andere Datei Kennwörter, wird ihr Masterkennwort abgefragt, und die Kennwörter der übernommenen Konten kommen mit (**Mit den Kennwörtern**) oder bleiben zurück (**Ohne die Kennwörter**); beim Speichern werden sie mit dem Masterkennwort der geöffneten Datei verschlüsselt, das abgefragt wird, wenn die Datei noch keines hat. Eine Datei, deren eigene Kennwörter gesperrt sind, übernimmt nur die Konten: Entsperren Sie sie zuerst, um auch die Kennwörter zu übernehmen.
+
 Solange die Datei entsperrt ist, zeigt das Formular das Kennwort des gewählten Kontos als Punkte, mit
 **Anzeigen** und **Kopieren** (der Zwischenablageverlauf von Windows behält das Kopierte). Im Formular
 **Konten** eines Profils erstellt **In eine Benutzerdatei** eine Benutzerdatei aus seinen Konten; ihre

@@ -99,6 +99,8 @@ principale e fa lo stesso su un altro PC da un prompt dei comandi aperto come am
 (`-PasswordsOnly` imposta solo le password). Nel modulo **Account** di un profilo, **Da un file utenti**
 carica i suoi account, con le loro password se date la password principale. Un cambio del gruppo nel modulo spunta esattamente questo gruppo, così l'account passa tra Administrators e Users; l'account con cui gira WinWeaver resta in Administrators.
 
+**Importa** nella barra di un file degli utenti prende da un altro file degli utenti gli account che mancano a quello aperto, così due file diventano uno; un account presente in entrambi resta com'è nel file aperto. Se l'altro file contiene password, viene chiesta la sua password principale, e le password degli account presi li accompagnano (**Con le password**) o restano indietro (**Senza le password**); al salvataggio vengono cifrate con la password principale del file aperto, che viene chiesta se il file non ne ha ancora una. Un file le cui password sono bloccate prende solo gli account: sbloccarlo prima per prendere anche le password.
+
 Finché il file è sbloccato, il modulo mostra la password dell'account selezionato come punti, con
 **Mostra** e **Copia** (la cronologia degli appunti di Windows conserva ciò che viene copiato). Nel
 modulo **Account** di un profilo, **In un file utenti** crea un file utenti dai suoi account; le loro

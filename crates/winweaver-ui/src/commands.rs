@@ -370,6 +370,7 @@ impl WinWeaver {
                     save_as(),
                     Item::Separator,
                     cmd(icons::ADD, tr("Add"), UsersAct::Add),
+                    cmd(icons::IMPORT, tr("Import"), UsersAct::ImportFile),
                     when(icons::DUPLICATE, tr("Duplicate"), one, UsersAct::Duplicate),
                     cmd_if(
                         icons::DELETE,

@@ -99,6 +99,8 @@ yang dibuka sebagai administrator (`-PasswordsOnly` hanya mengatur kata sandi). 
 sebuah profil, **Dari file pengguna** memuat akunnya, beserta kata sandinya jika Anda memberikan kata
 sandi utama. Mengubah grup di formulir menandai tepat grup ini, sehingga akun berpindah antara Administrators dan Users; akun yang menjalankan WinWeaver tetap di Administrators.
 
+**Impor** di bilah berkas pengguna mengambil dari berkas pengguna lain akun-akun yang belum ada di berkas yang terbuka, sehingga dua berkas menjadi satu; akun yang ada di keduanya tetap seperti di berkas yang terbuka. Jika berkas lain itu berisi kata sandi, kata sandi utamanya diminta, dan kata sandi akun-akun yang diambil ikut serta (**Dengan kata sandi**) atau ditinggalkan (**Tanpa kata sandi**); saat disimpan, kata sandi itu dienkripsi dengan kata sandi utama berkas yang terbuka, yang diminta jika berkas belum memilikinya. Berkas yang kata sandinya sendiri terkunci hanya mengambil akun: buka kuncinya dahulu untuk mengambil kata sandi juga.
+
 Selama file terbuka, formulir menampilkan kata sandi akun yang dipilih sebagai titik, dengan
 **Tampilkan** dan **Salin** (riwayat papan klip Windows menyimpan apa yang disalin). Di formulir **Akun**
 sebuah profil, **Ke file pengguna** membuat file pengguna dari akun-akunnya; kata sandinya menunggu kata

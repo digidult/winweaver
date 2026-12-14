@@ -142,7 +142,7 @@ impl UsersDoc {
     }
 
     /// Opens the passwords with a master password, or starts a new set of them.
-    fn enter_master(&mut self, purpose: Purpose, master: &str) -> Result<(), String> {
+    pub(crate) fn enter_master(&mut self, purpose: Purpose, master: &str) -> Result<(), String> {
         let bytes = Zeroizing::new(master.as_bytes().to_vec());
         let passwords = match (purpose, &self.file.passwords) {
             (Purpose::Unlock, Some(container)) => userstore::decrypt(container, &bytes)?,
@@ -200,6 +200,36 @@ impl UsersDoc {
         self.dirty = true;
         self.follow = true;
         self.check();
+    }
+
+    /// Takes the accounts of another users file that this one lacks, with the passwords of that
+    /// file when they are given and this file can keep them: it is unlocked, or it holds no
+    /// passwords yet, and then its master password is asked for the save. The accounts that
+    /// came, the passwords that came, and the accounts this file had already.
+    pub fn import(&mut self, other: &UsersFile, passwords: Option<&Passwords>) -> [usize; 3] {
+        let first = self.file.users.len();
+        let taken = self.file.take_users(other);
+        let kept = other.users.len() - taken.len();
+        let mut came = 0;
+        let open = !self.passwords_locked();
+        if let Some(from) = passwords.filter(|p| open && taken.iter().any(|n| p.has(n))) {
+            came = self.passwords.get_or_insert_default().take(from, &taken);
+            if self.master.is_none() {
+                self.ask.open(Purpose::Set);
+            }
+        }
+        if !taken.is_empty() {
+            self.selected = Some(first);
+            self.follow = true;
+            self.dirty = true;
+        }
+        self.check();
+        [taken.len(), came, kept]
+    }
+
+    /// Whether the file holds passwords that are not unlocked: it takes no password then.
+    pub fn passwords_locked(&self) -> bool {
+        self.file.passwords.is_some() && self.passwords.is_none()
     }
 
     /// Adds the accounts of this PC that the list lacks; how many came.
@@ -669,11 +699,22 @@ fn password_window(ui: &mut egui::Ui, doc: &mut UsersDoc) {
     }
 }
 
-/// The accounts of a users file on their way into a profile: the file and the master password
-/// asked for its passwords.
+/// Where the accounts of a users file go.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImportTarget {
+    /// The accounts of the profile in front.
+    Profile,
+    /// The users file in front, which takes the accounts it lacks; `locked` when its own
+    /// passwords are not unlocked, so that it takes no password.
+    UsersFile { locked: bool },
+}
+
+/// The accounts of a users file on their way into a profile or into another users file: the
+/// file and the master password asked for its passwords.
 pub struct UsersImport {
     pub file: UsersFile,
     pub ask: MasterAsk,
+    pub target: ImportTarget,
 }
 
 pub enum ImportDone {
@@ -683,11 +724,13 @@ pub enum ImportDone {
     With(Passwords),
 }
 
-/// The window that asks the master password of a users file loaded into a profile; the accounts
-/// may also come without their passwords.
+/// The window that asks the master password of a users file loaded into a profile or into
+/// another users file; the accounts may also come without their passwords, and they come so
+/// into a users file whose own passwords are locked.
 pub fn import_window(ctx: &egui::Context, import: &mut UsersImport) -> ImportDone {
     let mut done = ImportDone::Open;
     let mut unlock = false;
+    let locked = import.target == ImportTarget::UsersFile { locked: true };
     widgets::Modal::new(tr("Accounts from a users file")).show(ctx, |ui| {
         let n = import.file.users.len();
         ui.label(trf(
@@ -698,13 +741,19 @@ pub fn import_window(ctx: &egui::Context, import: &mut UsersImport) -> ImportDon
         let field = egui::TextEdit::singleline(&mut import.ask.text)
             .password(true)
             .desired_width(240.0);
-        let response = ui.add(field);
+        let response = ui.add_enabled(!locked, field);
         unlock = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if locked {
+            ui.weak(tr(
+                "Unlock the passwords of the open file first to take the passwords too",
+            ));
+        }
         if !import.ask.error.is_empty() {
             ui.colored_label(ui.visuals().warn_fg_color, &import.ask.error);
         }
         ui.horizontal(|ui| {
-            if ui.button(tr("With the passwords")).clicked() {
+            let with = egui::Button::new(tr("With the passwords"));
+            if ui.add_enabled(!locked, with).clicked() {
                 unlock = true;
             }
             if ui.button(tr("Without the passwords")).clicked() {
@@ -715,7 +764,10 @@ pub fn import_window(ctx: &egui::Context, import: &mut UsersImport) -> ImportDon
             }
         });
     });
-    if unlock && let Some(container) = &import.file.passwords {
+    if unlock
+        && !locked
+        && let Some(container) = &import.file.passwords
+    {
         let master = Zeroizing::new(std::mem::take(&mut import.ask.text).into_bytes());
         match userstore::decrypt(container, &master) {
             Ok(passwords) => done = ImportDone::With(passwords),

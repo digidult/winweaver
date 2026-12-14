@@ -23,6 +23,8 @@ pub(crate) enum Purpose {
     AddToPol,
     /// Its accounts go into the profile in front.
     UsersIntoProfile,
+    /// The accounts the users file in front lacks go into it.
+    UsersIntoUsers,
     /// Its policies go into the catalog of the editor tab of this number.
     RegIntoCatalog(usize),
 }
@@ -96,6 +98,11 @@ impl WinWeaver {
                     let file = text_of(&name, &bytes)
                         .and_then(|t| UsersFile::parse(&t, &name).map_err(|e| e.to_string()));
                     self.users_file_into_profile(shell, file);
+                }
+                Purpose::UsersIntoUsers => {
+                    let file = text_of(&name, &bytes)
+                        .and_then(|t| UsersFile::parse(&t, &name).map_err(|e| e.to_string()));
+                    self.users_file_into_users(shell, file);
                 }
             }
         }

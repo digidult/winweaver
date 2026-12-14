@@ -276,6 +276,13 @@ users file or one of the accounts of this PC (every normal account with its grou
 folder; no password). The form Accounts of a profile loads the accounts of a users file, with their
 passwords when the master password is given, and makes a users file of its accounts.
 
+Import in the command bar joins two users files: the open one takes the accounts of another users file
+that it lacks, by name without regard to case, and an account both hold stays as the open file has it.
+A file with passwords asks its master password; the passwords of the accounts taken come with them or
+stay behind, as the user chooses, and are encrypted at the save under the master password of the open
+file, which is asked when the file has none. A file whose own passwords are locked takes the accounts
+alone. The status bar tells how many accounts and passwords came and how many were there already.
+
 ## 13. Registry
 
 - The registry tab (`01-ui.md` section 15): browse the keys of this PC, read and change values in the types

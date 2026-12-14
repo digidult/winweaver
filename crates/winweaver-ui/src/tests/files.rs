@@ -422,3 +422,122 @@ fn an_option_of_a_profile_goes_into_a_registry_file() {
     assert!(values > 0);
     assert!(matches!(d.file.lines.last(), Some(Line::Blank)));
 }
+
+/// The users file in front, of a window whose tab in front is one.
+fn users_doc(app: &mut Window<WinWeaver>) -> &mut crate::usersview::UsersDoc {
+    match app.shell.docs.get_mut(app.shell.active) {
+        Some(Doc::Users(d)) => d,
+        _ => panic!("a users file in front"),
+    }
+}
+
+/// A users file takes the accounts of another one that it lacks: at once from a file without
+/// passwords, after the master password of the other file from one that holds some. The
+/// passwords come with the accounts taken and wait for a master password of the open file; a
+/// file whose own passwords are locked takes the accounts alone.
+#[test]
+fn a_users_file_takes_the_accounts_of_another_one() {
+    use crate::usersview::{ImportTarget, MasterAsk, Purpose};
+    use winweaver_core::users::{User, UsersFile};
+    use winweaver_core::userstore::{self, Passwords};
+    let catalog = Catalog::embedded().unwrap();
+    let mut app = Window::new(WinWeaver::new(catalog, Vec::new()), Settings::default());
+    app.apply(vec![Act::Users(UsersAct::New), Act::Users(UsersAct::Add)]);
+    let user = |name: &str| User {
+        name: name.to_owned(),
+        ..User::default()
+    };
+    let names = |app: &mut Window<WinWeaver>| -> Vec<String> {
+        let users = &users_doc(app).file.users;
+        users.iter().map(|u| u.name.clone()).collect()
+    };
+    assert_eq!(names(&mut app), ["User1"]);
+
+    let mut plain = UsersFile::new("Plain");
+    plain.users = vec![user("user1"), user("user2")];
+    app.app.users_file_into_users(&mut app.shell, Ok(plain));
+    assert!(app.app.full.users_import.is_none(), "nothing to ask");
+    assert_eq!(names(&mut app), ["User1", "user2"]);
+    assert_eq!(
+        app.shell.status,
+        "Imported 1 accounts, 1 were in the file already"
+    );
+    assert!(users_doc(&mut app).dirty);
+
+    let sealed = |users: &[&str], passwords: &[(&str, &str)]| {
+        let mut file = UsersFile::new("Secret");
+        file.users = users.iter().map(|n| user(n)).collect();
+        let mut set = Passwords::default();
+        for (name, password) in passwords {
+            set.set(name, password);
+        }
+        let master = b"their master";
+        file.passwords = Some(userstore::encrypt(&set, master, userstore::MIN_ITERATIONS).unwrap());
+        let opened = userstore::decrypt(file.passwords.as_ref().unwrap(), master).unwrap();
+        (file, opened)
+    };
+    let (secret, opened) = sealed(
+        &["user2", "user3", "user4"],
+        &[("user2", "Two2!"), ("user3", "Three3!")],
+    );
+    app.app
+        .users_file_into_users(&mut app.shell, Ok(secret.clone()));
+    let asked = app
+        .app
+        .full
+        .users_import
+        .take()
+        .expect("the master password is asked");
+    assert_eq!(asked.target, ImportTarget::UsersFile { locked: false });
+    // What the window answers once the master password of the other file opened it.
+    app.apply(vec![Act::Users(UsersAct::Merge(
+        Box::new(secret),
+        Some(opened),
+    ))]);
+    assert_eq!(names(&mut app), ["User1", "user2", "user3", "user4"]);
+    assert_eq!(
+        app.shell.status,
+        "Imported 2 accounts and 1 passwords, 1 were in the file already"
+    );
+    let d = users_doc(&mut app);
+    let taken = d.passwords.as_ref().expect("the passwords came");
+    assert_eq!(taken.get("user3"), Some("Three3!"));
+    assert!(
+        !taken.has("user2"),
+        "an account the file had keeps what it had"
+    );
+    assert_eq!(
+        d.ask.purpose,
+        Some(Purpose::Set),
+        "a master password is asked"
+    );
+    assert!(d.seal().is_err(), "no save before it is set");
+    d.enter_master(Purpose::Set, "own master").unwrap();
+    d.ask = MasterAsk::default();
+    d.seal().unwrap();
+    let saved = userstore::decrypt(d.file.passwords.as_ref().unwrap(), b"own master").unwrap();
+    assert_eq!(saved.get("user3"), Some("Three3!"));
+
+    d.lock();
+    assert!(d.passwords_locked());
+    let (more, opened) = sealed(&["user4", "user5"], &[("user5", "Five5!")]);
+    app.app
+        .users_file_into_users(&mut app.shell, Ok(more.clone()));
+    let asked = app.app.full.users_import.take().expect("asked again");
+    assert_eq!(asked.target, ImportTarget::UsersFile { locked: true });
+    app.apply(vec![Act::Users(UsersAct::Merge(
+        Box::new(more),
+        Some(opened),
+    ))]);
+    assert_eq!(
+        app.shell.status,
+        "Imported 1 accounts, 1 were in the file already"
+    );
+    let d = users_doc(&mut app);
+    assert_eq!(d.file.users.len(), 5);
+    assert!(
+        d.passwords.is_none(),
+        "a locked file takes the accounts alone"
+    );
+    assert!(d.ask.purpose.is_none());
+}

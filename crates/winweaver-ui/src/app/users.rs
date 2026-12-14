@@ -264,7 +264,11 @@ impl WinWeaver {
             Ok(file) if file.passwords.is_some() => {
                 let mut ask = usersview::MasterAsk::default();
                 ask.open(usersview::Purpose::Unlock);
-                self.full.users_import = Some(usersview::UsersImport { file, ask });
+                self.full.users_import = Some(usersview::UsersImport {
+                    file,
+                    ask,
+                    target: usersview::ImportTarget::Profile,
+                });
             }
             Ok(file) => {
                 let n = file.users.len();
@@ -278,27 +282,107 @@ impl WinWeaver {
         }
     }
 
-    /// The window of the master password of a users file loaded into a profile.
+    /// Asks for another users file, whose accounts the users file in front takes.
+    pub(crate) fn users_import_file(&mut self, shell: &mut Shell<WinWeaver>) {
+        if self.active_users(shell).is_none() {
+            return;
+        }
+        let title = tr("Accounts from a users file");
+        // The dialog of the page: the file comes to a later frame by its bytes.
+        #[cfg(target_arch = "wasm32")]
+        self.pick_for(
+            super::web::Purpose::UsersIntoUsers,
+            title,
+            vec![super::web::kind(tr("Users files"), &[users::EXTENSION])],
+        );
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let dialog = file_dialog(tr("Users files"), users::EXTENSION).set_title(title);
+            let Some(path) = dialog.pick_file() else {
+                return;
+            };
+            let file = UsersFile::load(&path).map_err(|e| e.to_string());
+            self.users_file_into_users(shell, file);
+        }
+    }
+
+    /// The accounts of a users file read, into the users file in front: at once when the file
+    /// read holds no passwords, else after the question of its master password.
+    pub(crate) fn users_file_into_users(
+        &mut self,
+        shell: &mut Shell<WinWeaver>,
+        file: Result<UsersFile, String>,
+    ) {
+        let Some(doc) = self.active_users(shell) else {
+            return;
+        };
+        match file {
+            Ok(file) if file.passwords.is_some() => {
+                let locked = doc.passwords_locked();
+                let mut ask = usersview::MasterAsk::default();
+                ask.open(usersview::Purpose::Unlock);
+                self.full.users_import = Some(usersview::UsersImport {
+                    file,
+                    ask,
+                    target: usersview::ImportTarget::UsersFile { locked },
+                });
+            }
+            Ok(file) => self.merge_users(shell, &file, None),
+            Err(e) => shell.open_failed(e),
+        }
+    }
+
+    /// Gives the users file in front the accounts of another one that it lacks, with their
+    /// passwords when given, and tells how many came.
+    pub(crate) fn merge_users(
+        &mut self,
+        shell: &mut Shell<WinWeaver>,
+        file: &UsersFile,
+        passwords: Option<&winweaver_core::userstore::Passwords>,
+    ) {
+        let Some(doc) = self.active_users(shell) else {
+            return;
+        };
+        let [n, p, m] = doc.import(file, passwords);
+        shell.status = if p > 0 {
+            trf(
+                "Imported {n} accounts and {p} passwords, {m} were in the file already",
+                &[("n", &n), ("p", &p), ("m", &m)],
+            )
+        } else {
+            trf(
+                "Imported {n} accounts, {m} were in the file already",
+                &[("n", &n), ("m", &m)],
+            )
+        };
+    }
+
+    /// The window of the master password of a users file loaded into a profile or into the
+    /// users file in front.
     pub(crate) fn users_import_view(&mut self, ctx: &egui::Context, acts: &mut Vec<Act>) {
         let Some(import) = &mut self.full.users_import else {
             return;
         };
-        match usersview::import_window(ctx, import) {
-            usersview::ImportDone::Open => {}
-            usersview::ImportDone::Cancel => self.full.users_import = None,
-            usersview::ImportDone::Without => {
-                acts.push(Act::Profile(ProfileAct::SetAccounts(
-                    import.file.accounts(None),
-                )));
+        let passwords = match usersview::import_window(ctx, import) {
+            usersview::ImportDone::Open => return,
+            usersview::ImportDone::Cancel => {
                 self.full.users_import = None;
+                return;
             }
-            usersview::ImportDone::With(passwords) => {
-                acts.push(Act::Profile(ProfileAct::SetAccounts(
-                    import.file.accounts(Some(&passwords)),
-                )));
-                self.full.users_import = None;
+            usersview::ImportDone::Without => None,
+            usersview::ImportDone::With(passwords) => Some(passwords),
+        };
+        let Some(import) = self.full.users_import.take() else {
+            return;
+        };
+        acts.push(match import.target {
+            usersview::ImportTarget::Profile => Act::Profile(ProfileAct::SetAccounts(
+                import.file.accounts(passwords.as_ref()),
+            )),
+            usersview::ImportTarget::UsersFile { .. } => {
+                Act::Users(UsersAct::Merge(Box::new(import.file), passwords))
             }
-        }
+        });
     }
 
     /// Runs an act of the acts of a users file.
@@ -360,6 +444,8 @@ impl WinWeaver {
                 }
                 Err(e) => shell.status = trf("This PC was not read: {e}", &[("e", &e)]),
             },
+            UsersAct::ImportFile => self.users_import_file(shell),
+            UsersAct::Merge(file, passwords) => self.merge_users(shell, &file, passwords.as_ref()),
             UsersAct::AskRun(operation, all) => self.ask_users_run(shell, operation, all),
             UsersAct::Run(operation, names) => self.run_users(shell, operation, &names),
             UsersAct::Script => self.save_users_script(shell),

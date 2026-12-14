@@ -103,6 +103,19 @@ impl Passwords {
         self.map.len()
     }
 
+    /// Takes the passwords another set holds for the named accounts, over the ones these
+    /// accounts had here; how many came.
+    pub fn take(&mut self, other: &Passwords, names: &[String]) -> usize {
+        let mut taken = 0;
+        for name in names {
+            if let Some(password) = other.get(name) {
+                self.set(name, password);
+                taken += 1;
+            }
+        }
+        taken
+    }
+
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }

@@ -160,6 +160,20 @@ impl UsersFile {
             .position(|u| u.name.eq_ignore_ascii_case(name.trim()))
     }
 
+    /// Takes the accounts of another users file that this one lacks, by name without regard to
+    /// case and in the order of that file, so that two files become one; an account both files
+    /// hold stays as this file has it. The names taken.
+    pub fn take_users(&mut self, other: &UsersFile) -> Vec<String> {
+        let mut taken = Vec::new();
+        for user in &other.users {
+            if self.find(&user.name).is_none() {
+                taken.push(user.name.clone());
+                self.users.push(user.clone());
+            }
+        }
+        taken
+    }
+
     /// The accounts of a profile the file gives: the group by `admin`, the display name of the
     /// full name, and the passwords when the file is unlocked.
     pub fn accounts(&self, passwords: Option<&Passwords>) -> Vec<Account> {
@@ -583,6 +597,61 @@ mod tests {
             &passwords,
         );
         assert_eq!(plan.unwrap().users.len(), 1);
+    }
+
+    /// A users file takes of another one the accounts it lacks and, when the other file is
+    /// opened with its own master password, their passwords, which the save encrypts under the
+    /// master password of the file that took them.
+    #[test]
+    fn a_file_takes_the_accounts_it_lacks_and_their_passwords() {
+        let mut office = UsersFile::new("Office");
+        office.users.push(User {
+            name: "admin1".into(),
+            admin: true,
+            ..User::default()
+        });
+        office.users.push(user("user1"));
+        let mut own = Passwords::default();
+        own.set("admin1", "Own1!");
+        own.set("user1", "Own2!");
+
+        let mut branch = UsersFile::new("Branch");
+        branch.users.push(User {
+            name: "User1".into(),
+            full_name: "Another one".into(),
+            admin: true,
+            ..User::default()
+        });
+        branch.users.push(user("user2"));
+        branch.users.push(user("user3"));
+        branch.users.push(user("USER2"));
+        let mut theirs = Passwords::default();
+        theirs.set("User1", "Theirs1!");
+        theirs.set("user2", "Theirs2!");
+        branch.passwords = Some(crate::userstore::encrypt(&theirs, b"branch", 100_000).unwrap());
+
+        let taken = office.take_users(&branch);
+        assert_eq!(taken, vec!["user2".to_owned(), "user3".to_owned()]);
+        let names: Vec<&str> = office.users.iter().map(|u| u.name.as_str()).collect();
+        assert_eq!(names, vec!["admin1", "user1", "user2", "user3"]);
+        assert!(
+            !office.users[1].admin,
+            "an account both hold stays as it was"
+        );
+        assert!(office.users[1].full_name.is_empty());
+
+        let container = branch.passwords.as_ref().unwrap();
+        assert!(crate::userstore::decrypt(container, b"office").is_err());
+        let opened = crate::userstore::decrypt(container, b"branch").unwrap();
+        assert_eq!(own.take(&opened, &taken), 1, "user3 has no password");
+        assert_eq!(own.get("user1"), Some("Own2!"), "its password stays too");
+        assert_eq!(own.get("user2"), Some("Theirs2!"));
+        assert_eq!(own.len(), 3);
+        office.passwords = Some(crate::userstore::encrypt(&own, b"office", 100_000).unwrap());
+        let back = UsersFile::parse(&office.to_json(), "x").unwrap();
+        let read = crate::userstore::decrypt(back.passwords.as_ref().unwrap(), b"office").unwrap();
+        assert_eq!(read.get("USER2"), Some("Theirs2!"));
+        assert!(office.take_users(&branch).is_empty(), "nothing comes twice");
     }
 
     #[test]
