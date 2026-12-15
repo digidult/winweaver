@@ -1,0 +1,556 @@
+{
+  "format": "winweaver-catalog",
+  "version": 2,
+  "kind": "admx",
+  "id": "windows_11_ui_tweaks",
+  "name": "Windows 11 UI tweaks",
+  "windows": "",
+  "created": "2026-12-14T00:00:00Z",
+  "example": true,
+  "groups": [
+    {
+      "id": "admx.win11",
+      "title": "Windows 11 UI tweaks",
+      "order": 900,
+      "summary": "An example of a user catalog: the taskbar and the colours of Windows 11, once for the accounts an installation creates and once for the current user of a running Windows.",
+      "parent": "policies"
+    },
+    {
+      "id": "admx.win11.du",
+      "title": "New accounts",
+      "order": 10,
+      "summary": "For an answer file: every account created by the installation or after it.",
+      "parent": "admx.win11"
+    },
+    {
+      "id": "admx.win11.cu",
+      "title": "Current user",
+      "order": 20,
+      "summary": "Applied on a running Windows (This PC) to the user who applies them. In an answer file they change nothing a user sees.",
+      "parent": "admx.win11"
+    }
+  ],
+  "rules": [
+    {
+      "id": "admx.win11.du.taskbar-align",
+      "group": "admx.win11.du",
+      "phase": "default-user",
+      "title": "Taskbar aligned to the left",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "taskbar",
+        "start",
+        "alignment",
+        "left",
+        "taskbaral"
+      ],
+      "doc": "",
+      "summary": "The Start button and the icons of the taskbar are at the left edge of the screen.",
+      "effect": "For accounts created after the installation; the user can change it in Settings, Personalization, Taskbar, Taskbar behaviors, Taskbar alignment. Accounts that already exist are not changed: for yourself on this PC use the option of the group Current user.",
+      "risk": "",
+      "versions": "Windows 11, all editions. Windows 10 ignores the value.",
+      "rollback": "Delete the value TaskbarAl of the user, or set it to 1 (the center).",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v TaskbarAl",
+      "note": "",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "DU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "kind": "DWord",
+          "value": 0,
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.du.show-seconds-in-system-clock",
+      "group": "admx.win11.du",
+      "phase": "default-user",
+      "title": "Seconds in the taskbar clock",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "taskbar",
+        "clock",
+        "seconds",
+        "tray",
+        "showsecondsinsystemclock"
+      ],
+      "doc": "",
+      "summary": "The clock of the taskbar shows the seconds.",
+      "effect": "For accounts created after the installation; the user can change it in Settings, Personalization, Taskbar, Taskbar behaviors, Show seconds in system tray clock. Accounts that already exist are not changed: for yourself on this PC use the option of the group Current user.",
+      "risk": "",
+      "versions": "Windows 11 22H2 with the updates of 2023 and later; older builds ignore the value. Windows warns that it uses more power.",
+      "rollback": "Delete the value ShowSecondsInSystemClock of the user, or set it to 0.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v ShowSecondsInSystemClock",
+      "note": "",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "DU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSecondsInSystemClock",
+          "kind": "DWord",
+          "value": 1,
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.du.apps-dark-theme",
+      "group": "admx.win11.du",
+      "phase": "user-first-logon",
+      "title": "Dark mode for apps",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "dark",
+        "theme",
+        "mode",
+        "apps",
+        "personalize",
+        "appsuselighttheme"
+      ],
+      "doc": "",
+      "summary": "Apps that follow the colour mode of Windows (File Explorer, Settings, the apps of the Store) are dark.",
+      "effect": "Written for each user at the first sign-in (Active Setup), after Windows has applied its default theme; the user can change it in Settings, Personalization, Colors, Choose your mode. Accounts that already exist are not changed, and \"Apply\" on this PC does not run first sign-in rules: use the option of the group Current user there.",
+      "risk": "",
+      "versions": "Windows 10 1607 and later, Windows 11.",
+      "rollback": "Set the value AppsUseLightTheme of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v AppsUseLightTheme",
+      "note": "The value does not go into the default user profile: at the first sign-in of a new account Windows applies its default theme (aero.theme, light) and writes the key Themes\\Personalize again, so the value is written after that.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.du.system-dark-theme",
+      "group": "admx.win11.du",
+      "phase": "user-first-logon",
+      "title": "Dark mode for Windows",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "dark",
+        "theme",
+        "mode",
+        "taskbar",
+        "start",
+        "personalize",
+        "systemuseslighttheme"
+      ],
+      "doc": "",
+      "summary": "The taskbar, the Start menu and the other surfaces of Windows itself are dark.",
+      "effect": "Written for each user at the first sign-in (Active Setup), after Windows has applied its default theme; the user can change it in Settings, Personalization, Colors, Choose your mode. Accounts that already exist are not changed, and \"Apply\" on this PC does not run first sign-in rules: use the option of the group Current user there.",
+      "risk": "",
+      "versions": "Windows 10 1903 and later, Windows 11.",
+      "rollback": "Set the value SystemUsesLightTheme of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v SystemUsesLightTheme",
+      "note": "The value does not go into the default user profile: at the first sign-in of a new account Windows applies its default theme (aero.theme, light) and writes the key Themes\\Personalize again, so the value is written after that.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.du.accent-color-prevalence",
+      "group": "admx.win11.du",
+      "phase": "user-first-logon",
+      "title": "No accent colour on Start and the taskbar",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "accent",
+        "colour",
+        "color",
+        "start",
+        "taskbar",
+        "personalize",
+        "colorprevalence"
+      ],
+      "doc": "",
+      "summary": "Start and the taskbar keep the colour of the mode instead of the accent colour.",
+      "effect": "Written for each user at the first sign-in (Active Setup), after Windows has applied its default theme; the user can change it in Settings, Personalization, Colors, Show accent color on Start and taskbar. Accounts that already exist are not changed, and \"Apply\" on this PC does not run first sign-in rules: use the option of the group Current user there.",
+      "risk": "",
+      "versions": "Windows 10 and 11. Windows offers the accent colour there only in the dark mode of Windows. 0 is what a new account has: the option keeps it so.",
+      "rollback": "Set the value ColorPrevalence of the user to 1 to show the accent colour.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v ColorPrevalence",
+      "note": "The value does not go into the default user profile: at the first sign-in of a new account Windows applies its default theme (aero.theme, light) and writes the key Themes\\Personalize again, so the value is written after that.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "ColorPrevalence",
+          "kind": "DWord",
+          "value": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.du.transparency-effects",
+      "group": "admx.win11.du",
+      "phase": "user-first-logon",
+      "title": "No transparency effects",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "transparency",
+        "acrylic",
+        "mica",
+        "personalize",
+        "enabletransparency"
+      ],
+      "doc": "",
+      "summary": "The taskbar, Start and the windows are opaque, without the translucent effect.",
+      "effect": "Written for each user at the first sign-in (Active Setup), after Windows has applied its default theme; the user can change it in Settings, Personalization, Colors, Transparency effects. Accounts that already exist are not changed, and \"Apply\" on this PC does not run first sign-in rules: use the option of the group Current user there.",
+      "risk": "",
+      "versions": "Windows 10 and 11.",
+      "rollback": "Set the value EnableTransparency of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v EnableTransparency",
+      "note": "The value does not go into the default user profile: at the first sign-in of a new account Windows applies its default theme (aero.theme, light) and writes the key Themes\\Personalize again, so the value is written after that.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.taskbar-align",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "Taskbar aligned to the left",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "taskbar",
+        "start",
+        "alignment",
+        "left",
+        "taskbaral"
+      ],
+      "doc": "",
+      "summary": "The Start button and the icons of the taskbar are at the left edge of the screen.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Taskbar, Taskbar behaviors, Taskbar alignment. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 11, all editions. Windows 10 ignores the value.",
+      "rollback": "Delete the value TaskbarAl of the user, or set it to 1 (the center).",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v TaskbarAl",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "kind": "DWord",
+          "value": 0,
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.show-seconds-in-system-clock",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "Seconds in the taskbar clock",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "taskbar",
+        "clock",
+        "seconds",
+        "tray",
+        "showsecondsinsystemclock"
+      ],
+      "doc": "",
+      "summary": "The clock of the taskbar shows the seconds.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Taskbar, Taskbar behaviors, Show seconds in system tray clock. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 11 22H2 with the updates of 2023 and later; older builds ignore the value. Windows warns that it uses more power.",
+      "rollback": "Delete the value ShowSecondsInSystemClock of the user, or set it to 0.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\" /v ShowSecondsInSystemClock",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSecondsInSystemClock",
+          "kind": "DWord",
+          "value": 1,
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.apps-dark-theme",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "Dark mode for apps",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "dark",
+        "theme",
+        "mode",
+        "apps",
+        "personalize",
+        "appsuselighttheme"
+      ],
+      "doc": "",
+      "summary": "Apps that follow the colour mode of Windows (File Explorer, Settings, the apps of the Store) are dark.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Colors, Choose your mode. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 10 1607 and later, Windows 11.",
+      "rollback": "Set the value AppsUseLightTheme of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v AppsUseLightTheme",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.system-dark-theme",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "Dark mode for Windows",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "dark",
+        "theme",
+        "mode",
+        "taskbar",
+        "start",
+        "personalize",
+        "systemuseslighttheme"
+      ],
+      "doc": "",
+      "summary": "The taskbar, the Start menu and the other surfaces of Windows itself are dark.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Colors, Choose your mode. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 10 1903 and later, Windows 11.",
+      "rollback": "Set the value SystemUsesLightTheme of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v SystemUsesLightTheme",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.accent-color-prevalence",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "No accent colour on Start and the taskbar",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "accent",
+        "colour",
+        "color",
+        "start",
+        "taskbar",
+        "personalize",
+        "colorprevalence"
+      ],
+      "doc": "",
+      "summary": "Start and the taskbar keep the colour of the mode instead of the accent colour.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Colors, Show accent color on Start and taskbar. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 10 and 11. Windows offers the accent colour there only in the dark mode of Windows. 0 is what a new account has: the option keeps it so.",
+      "rollback": "Set the value ColorPrevalence of the user to 1 to show the accent colour.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v ColorPrevalence",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "ColorPrevalence",
+          "kind": "DWord",
+          "value": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "admx.win11.cu.transparency-effects",
+      "group": "admx.win11.cu",
+      "phase": "specialize",
+      "title": "No transparency effects",
+      "level": "optional",
+      "default": false,
+      "tags": [
+        "transparency",
+        "acrylic",
+        "mica",
+        "personalize",
+        "enabletransparency"
+      ],
+      "doc": "",
+      "summary": "The taskbar, Start and the windows are opaque, without the translucent effect.",
+      "effect": "Applied on a running Windows to the user who applies it (This PC, Apply); it shows after the next sign-in or a restart of Explorer, and the user can change it in Settings, Personalization, Colors, Transparency effects. In an answer file the option changes nothing a user sees: use the option of the group New accounts there.",
+      "risk": "",
+      "versions": "Windows 10 and 11.",
+      "rollback": "Set the value EnableTransparency of the user to 1.",
+      "verify": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\" /v EnableTransparency",
+      "note": "The apply runs elevated: when another administrator account answers the UAC prompt, the value goes to that account.",
+      "actions": [
+        {
+          "type": "reg",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "kind": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    }
+  ],
+  "texts": {
+    "uk": {
+      "groups": {
+        "admx.win11": {
+          "title": "Налаштування інтерфейсу Windows 11",
+          "summary": "Приклад каталогу користувача: панель завдань і кольори Windows 11, окремо для облікових записів, які створює інсталяція, і для поточного користувача працюючої Windows."
+        },
+        "admx.win11.du": {
+          "title": "Нові облікові записи",
+          "summary": "Для файлу відповідей: кожен обліковий запис, створений інсталяцією або після неї."
+        },
+        "admx.win11.cu": {
+          "title": "Поточний користувач",
+          "summary": "Застосовуються на працюючій Windows (Цей ПК) до користувача, який їх застосовує. У файлі відповідей нічого видимого для користувача не змінюють."
+        }
+      },
+      "rules": {
+        "admx.win11.du.taskbar-align": {
+          "title": "Панель завдань вирівняна ліворуч",
+          "summary": "Кнопка «Пуск» і значки панелі завдань розташовані біля лівого краю екрана.",
+          "effect": "Для облікових записів, створених після інсталяції; користувач може змінити це тут: Параметри, Персоналізація, Панель завдань, Поведінка панелі завдань, Вирівнювання панелі завдань. Наявні облікові записи не змінюються: для себе на цьому ПК використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 11, усі випуски. Windows 10 ігнорує це значення.",
+          "rollback": "Видаліть значення TaskbarAl користувача або встановіть 1 (по центру)."
+        },
+        "admx.win11.du.show-seconds-in-system-clock": {
+          "title": "Секунди в годиннику панелі завдань",
+          "summary": "Годинник панелі завдань показує секунди.",
+          "effect": "Для облікових записів, створених після інсталяції; користувач може змінити це тут: Параметри, Персоналізація, Панель завдань, Поведінка панелі завдань, Показувати секунди в годиннику системного трея. Наявні облікові записи не змінюються: для себе на цьому ПК використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 11 22H2 з оновленнями 2023 року та новіші; старіші збірки ігнорують це значення. Windows попереджає, що це збільшує споживання енергії.",
+          "rollback": "Видаліть значення ShowSecondsInSystemClock користувача або встановіть 0."
+        },
+        "admx.win11.du.apps-dark-theme": {
+          "title": "Темний режим для програм",
+          "summary": "Програми, що дотримуються колірного режиму Windows (Провідник, Параметри, програми з Магазину), темні.",
+          "effect": "Записується для кожного користувача під час першого входу (Active Setup), після того як Windows застосує стандартну тему; користувач може змінити це тут: Параметри, Персоналізація, Кольори, Виберіть режим. Наявні облікові записи не змінюються, а «Застосувати» на цьому ПК не виконує правила першого входу: там використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 10 1607 і новіші, Windows 11.",
+          "rollback": "Встановіть значення AppsUseLightTheme користувача на 1.",
+          "note": "Значення не записується в профіль користувача за замовчуванням: під час першого входу нового облікового запису Windows застосовує стандартну тему (aero.theme, світлу) і заново записує ключ Themes\\Personalize, тому значення записується після цього."
+        },
+        "admx.win11.du.system-dark-theme": {
+          "title": "Темний режим для Windows",
+          "summary": "Панель завдань, меню «Пуск» та інші поверхні самої Windows темні.",
+          "effect": "Записується для кожного користувача під час першого входу (Active Setup), після того як Windows застосує стандартну тему; користувач може змінити це тут: Параметри, Персоналізація, Кольори, Виберіть режим. Наявні облікові записи не змінюються, а «Застосувати» на цьому ПК не виконує правила першого входу: там використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 10 1903 і новіші, Windows 11.",
+          "rollback": "Встановіть значення SystemUsesLightTheme користувача на 1.",
+          "note": "Значення не записується в профіль користувача за замовчуванням: під час першого входу нового облікового запису Windows застосовує стандартну тему (aero.theme, світлу) і заново записує ключ Themes\\Personalize, тому значення записується після цього."
+        },
+        "admx.win11.du.accent-color-prevalence": {
+          "title": "Без контрастного кольору в меню «Пуск» і на панелі завдань",
+          "summary": "Меню «Пуск» і панель завдань зберігають колір режиму замість контрастного кольору.",
+          "effect": "Записується для кожного користувача під час першого входу (Active Setup), після того як Windows застосує стандартну тему; користувач може змінити це тут: Параметри, Персоналізація, Кольори, Відображати контрастний колір у меню «Пуск» і на панелі завдань. Наявні облікові записи не змінюються, а «Застосувати» на цьому ПК не виконує правила першого входу: там використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 10 і 11. Windows пропонує там контрастний колір лише в темному режимі Windows. 0 є значенням нового облікового запису: параметр його зберігає.",
+          "rollback": "Встановіть значення ColorPrevalence користувача на 1, щоб показувати контрастний колір.",
+          "note": "Значення не записується в профіль користувача за замовчуванням: під час першого входу нового облікового запису Windows застосовує стандартну тему (aero.theme, світлу) і заново записує ключ Themes\\Personalize, тому значення записується після цього."
+        },
+        "admx.win11.du.transparency-effects": {
+          "title": "Без ефектів прозорості",
+          "summary": "Панель завдань, меню «Пуск» і вікна непрозорі, без напівпрозорого ефекту.",
+          "effect": "Записується для кожного користувача під час першого входу (Active Setup), після того як Windows застосує стандартну тему; користувач може змінити це тут: Параметри, Персоналізація, Кольори, Ефекти прозорості. Наявні облікові записи не змінюються, а «Застосувати» на цьому ПК не виконує правила першого входу: там використовуйте параметр групи «Поточний користувач».",
+          "versions": "Windows 10 і 11.",
+          "rollback": "Встановіть значення EnableTransparency користувача на 1.",
+          "note": "Значення не записується в профіль користувача за замовчуванням: під час першого входу нового облікового запису Windows застосовує стандартну тему (aero.theme, світлу) і заново записує ключ Themes\\Personalize, тому значення записується після цього."
+        },
+        "admx.win11.cu.taskbar-align": {
+          "title": "Панель завдань вирівняна ліворуч",
+          "summary": "Кнопка «Пуск» і значки панелі завдань розташовані біля лівого краю екрана.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Панель завдань, Поведінка панелі завдань, Вирівнювання панелі завдань. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 11, усі випуски. Windows 10 ігнорує це значення.",
+          "rollback": "Видаліть значення TaskbarAl користувача або встановіть 1 (по центру).",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        },
+        "admx.win11.cu.show-seconds-in-system-clock": {
+          "title": "Секунди в годиннику панелі завдань",
+          "summary": "Годинник панелі завдань показує секунди.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Панель завдань, Поведінка панелі завдань, Показувати секунди в годиннику системного трея. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 11 22H2 з оновленнями 2023 року та новіші; старіші збірки ігнорують це значення. Windows попереджає, що це збільшує споживання енергії.",
+          "rollback": "Видаліть значення ShowSecondsInSystemClock користувача або встановіть 0.",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        },
+        "admx.win11.cu.apps-dark-theme": {
+          "title": "Темний режим для програм",
+          "summary": "Програми, що дотримуються колірного режиму Windows (Провідник, Параметри, програми з Магазину), темні.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Кольори, Виберіть режим. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 10 1607 і новіші, Windows 11.",
+          "rollback": "Встановіть значення AppsUseLightTheme користувача на 1.",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        },
+        "admx.win11.cu.system-dark-theme": {
+          "title": "Темний режим для Windows",
+          "summary": "Панель завдань, меню «Пуск» та інші поверхні самої Windows темні.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Кольори, Виберіть режим. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 10 1903 і новіші, Windows 11.",
+          "rollback": "Встановіть значення SystemUsesLightTheme користувача на 1.",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        },
+        "admx.win11.cu.accent-color-prevalence": {
+          "title": "Без контрастного кольору в меню «Пуск» і на панелі завдань",
+          "summary": "Меню «Пуск» і панель завдань зберігають колір режиму замість контрастного кольору.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Кольори, Відображати контрастний колір у меню «Пуск» і на панелі завдань. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 10 і 11. Windows пропонує там контрастний колір лише в темному режимі Windows. 0 є значенням нового облікового запису: параметр його зберігає.",
+          "rollback": "Встановіть значення ColorPrevalence користувача на 1, щоб показувати контрастний колір.",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        },
+        "admx.win11.cu.transparency-effects": {
+          "title": "Без ефектів прозорості",
+          "summary": "Панель завдань, меню «Пуск» і вікна непрозорі, без напівпрозорого ефекту.",
+          "effect": "Застосовується на працюючій Windows до користувача, який це застосовує (Цей ПК, Застосувати); зміну видно після наступного входу або перезапуску Провідника, і користувач може змінити це тут: Параметри, Персоналізація, Кольори, Ефекти прозорості. У файлі відповідей параметр нічого видимого не змінює: там використовуйте параметр групи «Нові облікові записи».",
+          "versions": "Windows 10 і 11.",
+          "rollback": "Встановіть значення EnableTransparency користувача на 1.",
+          "note": "Застосування виконується з підвищеними правами: якщо запит UAC підтверджує інший обліковий запис адміністратора, значення потрапить до нього."
+        }
+      }
+    }
+  },
+  "skipped": []
+}
